@@ -58,6 +58,15 @@ export const albums: Album[] = [
     url: 'https://open.spotify.com/album/3ublKZHu1qjU9ujf9A4zhH',
   },
   {
+    id: '74DzVwNZTd7U8g15V71tNQ',
+    title: 'Unspecial - The 4th Album',
+    artist: 'TAEYEON',
+    cover: 'https://i.scdn.co/image/ab67616d0000b273ea746da090d254c3e524cc37',
+    accent: '#8495a1',
+    year: '2026',
+    url: 'https://open.spotify.com/album/74DzVwNZTd7U8g15V71tNQ',
+  },
+  {
     id: '3AvPX1B1HiFROvYjLb5Qwi',
     title: '25',
     artist: 'Adele',
@@ -110,6 +119,15 @@ export const albums: Album[] = [
     accent: '#8495a1',
     year: '2016',
     url: 'https://open.spotify.com/album/7gsWAHLeT0w7es6FofOXk1',
+  },
+  {
+    id: '3WFTGIO6E3Xh4paEOBY9OU',
+    title: '808s & Heartbreak',
+    artist: 'Kanye West',
+    cover: 'https://i.scdn.co/image/ab67616d0000b273346d77e155d854735410ed18',
+    accent: '#8495a1',
+    year: '2008',
+    url: 'https://open.spotify.com/album/3WFTGIO6E3Xh4paEOBY9OU',
   },
   {
     id: '6dVIqQ8qmQ5GBnJ9shOYGE',
