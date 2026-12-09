@@ -112,15 +112,6 @@ export const albums: Album[] = [
     url: 'https://open.spotify.com/album/4SZko61aMnmgvNhfhgTuD3',
   },
   {
-    id: '7gsWAHLeT0w7es6FofOXk1',
-    title: 'The Life Of Pablo',
-    artist: 'Kanye West',
-    cover: 'https://i.scdn.co/image/ab67616d0000b2732a7db835b912dc5014bd37f4',
-    accent: '#8495a1',
-    year: '2016',
-    url: 'https://open.spotify.com/album/7gsWAHLeT0w7es6FofOXk1',
-  },
-  {
     id: '3WFTGIO6E3Xh4paEOBY9OU',
     title: '808s & Heartbreak',
     artist: 'Kanye West',
