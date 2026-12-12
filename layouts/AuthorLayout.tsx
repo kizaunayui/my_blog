@@ -2,53 +2,10 @@ import { ReactNode } from 'react'
 import type { Authors } from 'contentlayer/generated'
 import SocialIcon from '@/components/social-icons'
 import Image from '@/components/Image'
-import Link from '@/components/Link'
 
 interface Props {
   children: ReactNode
   content: Omit<Authors, '_id' | '_raw' | 'body'>
-}
-
-interface PersonalLinkProps {
-  href: string
-  title: string
-  image: string
-  children: ReactNode
-}
-
-export function PersonalLink({ href, title, image, children }: PersonalLinkProps) {
-  return (
-    <Link href={href} className="author-story">
-      <span className="author-story-photo">
-        <Image
-          src={image}
-          alt=""
-          fill
-          sizes="(max-width: 639px) 28vw, (min-width: 768px) and (max-width: 959px) 128px, 212px"
-          className="object-cover"
-        />
-      </span>
-      <span>
-        <span className="author-story-title" lang="en">
-          {title}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            width="16"
-            height="16"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 16 16 4M5 4h11v11" />
-          </svg>
-        </span>
-        <span className="author-story-description">{children}</span>
-      </span>
-    </Link>
-  )
 }
 
 export default function AuthorLayout({ children, content }: Props) {
