@@ -39,7 +39,7 @@ export default function ScrollProgress() {
     <div
       ref={barRef}
       aria-hidden="true"
-      className="pointer-events-none fixed top-0 left-0 z-[100] h-[2px] w-full origin-left scale-x-0 bg-gradient-to-r from-cyan-500 via-sky-500 to-pink-500"
+      className="pointer-events-none fixed top-0 left-0 z-[100] h-[2px] w-full origin-left scale-x-0 bg-[var(--reading-accent)]"
     />
   )
 }

@@ -27,11 +27,11 @@ const ScrollTopAndComment = () => {
   }, [])
 
   const handleScrollTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    window.scrollTo({ top: 0, behavior: 'auto' })
   }
 
   const handleScrollToComment = () => {
-    document.getElementById('comment')?.scrollIntoView({ behavior: 'smooth' })
+    document.getElementById('comment')?.scrollIntoView({ behavior: 'auto' })
   }
 
   const radius = 17
@@ -40,6 +40,7 @@ const ScrollTopAndComment = () => {
 
   return (
     <div
+      inert={!show}
       className={`scroll-actions fixed right-6 bottom-6 z-50 flex transform flex-col gap-3.5 transition-all duration-500 ${
         show
           ? 'translate-y-0 scale-100 opacity-100'
@@ -48,7 +49,7 @@ const ScrollTopAndComment = () => {
     >
       {siteMetadata.comments?.provider && (
         <button
-          aria-label="Scroll To Comment"
+          aria-label="前往评论"
           onClick={handleScrollToComment}
           className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-950 text-slate-400 transition-all duration-300 hover:-translate-y-0.5 hover:scale-110 hover:border-cyan-300/30 hover:text-cyan-400 active:scale-95"
         >
@@ -66,7 +67,7 @@ const ScrollTopAndComment = () => {
         </button>
       )}
       <button
-        aria-label="Scroll To Top"
+        aria-label="回到顶部"
         onClick={handleScrollTop}
         className="group relative flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-slate-950 text-slate-400 transition-all duration-300 hover:-translate-y-0.5 hover:scale-110 hover:border-cyan-300/30 hover:text-cyan-400 active:scale-95"
       >
@@ -86,19 +87,13 @@ const ScrollTopAndComment = () => {
             cy="20"
             r={radius}
             fill="transparent"
-            stroke="url(#top-progress-gradient)"
+            stroke="var(--reading-accent)"
             strokeWidth="2.5"
             strokeDasharray={circumference}
             strokeDashoffset={strokeDashoffset}
             strokeLinecap="round"
             className="transition-all duration-75 ease-out"
           />
-          <defs>
-            <linearGradient id="top-progress-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#06b6d4" />
-              <stop offset="100%" stopColor="#ec4899" />
-            </linearGradient>
-          </defs>
         </svg>
         <svg
           className="z-10 h-5 w-5 transition-transform group-hover:-translate-y-0.5"

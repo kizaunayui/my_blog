@@ -3,10 +3,12 @@
 import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react'
 import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'body-scroll-lock'
 import { Fragment, useState, useEffect, useRef } from 'react'
+import { usePathname } from 'next/navigation'
 import Link from './Link'
 import headerNavLinks from '@/data/headerNavLinks'
 
 const MobileNav = () => {
+  const pathname = usePathname()
   const [navShow, setNavShow] = useState(false)
   const [mounted, setMounted] = useState(false)
   const navRef = useRef<HTMLElement>(null)
@@ -38,7 +40,7 @@ const MobileNav = () => {
         aria-label="打开导航菜单"
         aria-expanded={navShow}
         onClick={onToggleNav}
-        className="nav-trigger rounded-full border border-white/15 bg-slate-950 p-2 text-white transition hover:border-cyan-300/35 hover:text-cyan-200 sm:hidden"
+        className="nav-trigger md:hidden"
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -55,7 +57,7 @@ const MobileNav = () => {
       </button>
       {mounted && (
         <Transition appear show={navShow} as={Fragment} unmount={false}>
-          <Dialog as="div" onClose={onToggleNav} unmount={false}>
+          <Dialog as="div" aria-label="导航菜单" onClose={() => setNavShow(false)} unmount={false}>
             <TransitionChild
               as={Fragment}
               enter="ease-out duration-300"
@@ -91,6 +93,12 @@ const MobileNav = () => {
                     <div key={link.title} className="mb-3 w-full">
                       <Link
                         href={link.href}
+                        aria-current={
+                          pathname === link.href ||
+                          (link.href !== '/' && pathname.startsWith(link.href + '/'))
+                            ? 'page'
+                            : undefined
+                        }
                         className="mobile-nav-link flex min-h-[46px] items-center border-l border-transparent px-3 text-xl font-light tracking-[0.18em] text-white outline outline-0 transition hover:border-cyan-300/45 hover:text-cyan-100 sm:text-2xl"
                         onClick={onToggleNav}
                       >

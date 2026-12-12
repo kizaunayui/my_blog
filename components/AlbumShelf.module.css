@@ -1,8 +1,8 @@
 .page {
-  --muted: #d7dad7;
-  --rule: rgb(245 244 237 / 22%);
+  --muted: var(--reading-muted);
+  --rule: var(--editorial-rule);
   --ease-album: cubic-bezier(0.22, 1, 0.36, 1);
-  padding-block: 20px 60px;
+  padding-block: 3.4rem 2rem;
   color: #f3efe5;
   font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -12,13 +12,13 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-block-end: 1px solid #ffffff45;
+  border-block-end: 1px solid var(--rule);
   padding-bottom: 12px;
 }
 .title {
-  font-family: inherit;
-  font-size: clamp(20px, 2.3vw, 28px);
-  font-weight: 600;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 3.2vw, 2.65rem);
+  font-weight: 500;
   line-height: 1.2;
   letter-spacing: -0.035em;
   text-wrap: balance;
@@ -372,7 +372,7 @@
 }
 @media (max-width: 700px) {
   .page {
-    padding-block: 12px 36px;
+    padding-block: 2rem 1rem;
   }
   .masthead {
     padding-bottom: 8px;

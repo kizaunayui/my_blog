@@ -1,448 +1,210 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import Image from './Image'
 
-type Song = {
-  title: string
-  artist: string
-  duration: string
-  src: string
-}
-
-const SONGS: Song[] = [
+const songs = [
   {
     title: 'wind,glass,girls',
     artist: '牛尾憲輔',
-    duration: '4:37',
-    src: '/music/wind-glass-girls.mp3',
+    duration: 277,
+    file: 'wind-glass-girls',
+    art: 'liz_blue_bird.jpeg',
   },
   {
     title: 'Gravity',
     artist: 'TAEYEON',
-    duration: '4:02',
-    src: '/music/gravity.mp3',
+    duration: 238,
+    file: 'gravity',
+    art: 'taeyeon_concert_purple.webp',
   },
   {
     title: 'Mice on Venus',
     artist: 'C418',
-    duration: '4:41',
-    src: '/music/mice-on-venus.mp3',
+    duration: 281,
+    file: 'mice-on-venus',
+    art: 'niko_m0nesy_yacht.webp',
   },
 ]
 
-type SlideDirection = 'next' | 'prev'
-
-function parseDuration(duration: string) {
-  const [minutes, seconds] = duration.split(':').map(Number)
-  if (!Number.isFinite(minutes) || !Number.isFinite(seconds)) {
-    return 0
-  }
-  return minutes * 60 + seconds
-}
-
 function formatTime(seconds: number) {
-  if (!Number.isFinite(seconds) || seconds <= 0) return '0:00'
-  const minutes = Math.floor(seconds / 60)
-  const rest = Math.floor(seconds % 60)
-  return `${minutes}:${rest.toString().padStart(2, '0')}`
+  return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
 }
 
-interface MusicPlayerProps {
-  onPlayStateChange?: (playing: boolean) => void
-}
-
-export default function MusicPlayer({ onPlayStateChange }: MusicPlayerProps) {
-  const audioRef = useRef<HTMLAudioElement>(null)
-  const [activeIndex, setActiveIndex] = useState(0)
-  const [direction, setDirection] = useState<SlideDirection>('next')
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [audioDuration, setAudioDuration] = useState(0)
-  const [showPlaylist, setShowPlaylist] = useState(false)
-  const [error, setError] = useState('')
-
-  const activeSong = SONGS[activeIndex]
-  const fallbackDuration = parseDuration(activeSong.duration)
-  const realDuration = audioDuration || fallbackDuration
-  const playProgress = realDuration > 0 ? Math.min(100, (currentTime / realDuration) * 100) : 0
+function usePlayback() {
+  const audio = useRef<HTMLAudioElement>(null)
+  const continuePlayback = useRef(false)
+  const [index, setIndex] = useState(0)
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState(0)
+  const [duration, setDuration] = useState(0)
+  const [error, setError] = useState(false)
+  const song = songs[index]
 
   useEffect(() => {
-    onPlayStateChange?.(isPlaying)
-  }, [isPlaying, onPlayStateChange])
+    // A cached track can finish loading its metadata before hydration.
+    const initialDuration = audio.current?.duration
+    if (initialDuration && Number.isFinite(initialDuration)) setDuration(initialDuration)
+  }, [])
 
-  useEffect(() => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    setCurrentTime(0)
-    setAudioDuration(0)
-    setError('')
-    audio.load()
-
-    if (isPlaying) {
-      audio.play().catch(() => {
-        setIsPlaying(false)
-        setError('音频暂不可用')
-      })
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [activeIndex])
-
-  const switchSong = (step: 1 | -1) => {
-    setDirection(step === 1 ? 'next' : 'prev')
-    setActiveIndex((index) => (index + step + SONGS.length) % SONGS.length)
-  }
-
-  const handleEnded = () => {
-    setIsPlaying(true)
-    switchSong(1)
-  }
-
-  const togglePlay = async () => {
-    const audio = audioRef.current
-    if (!audio) return
-
-    setError('')
-
-    if (audio.paused) {
-      try {
-        await audio.play()
-        setIsPlaying(true)
-      } catch {
-        setIsPlaying(false)
-        setError('音频暂不可用')
-      }
-    } else {
-      audio.pause()
-      setIsPlaying(false)
+  async function play() {
+    setError(false)
+    try {
+      await audio.current?.play()
+    } catch (err) {
+      if (!(err instanceof DOMException && err.name === 'AbortError')) setError(true)
     }
   }
 
-  const handleProgressBarClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    const audio = audioRef.current
-    if (!audio || realDuration === 0) return
-    const rect = e.currentTarget.getBoundingClientRect()
-    const clickX = e.clientX - rect.left
-    const width = rect.width
-    const newTime = (clickX / width) * realDuration
-    audio.currentTime = newTime
-    setCurrentTime(newTime)
+  function select(next: number) {
+    const element = audio.current
+    if (!element || next === index) return
+    continuePlayback.current = !element.paused || element.ended
+    setError(false)
+    setTime(0)
+    setDuration(0)
+    setIndex(next)
   }
 
+  function onMetadata(element: HTMLAudioElement) {
+    if (Number.isFinite(element.duration)) setDuration(element.duration)
+    if (continuePlayback.current) {
+      continuePlayback.current = false
+      void play()
+    }
+  }
+
+  function skip(step: number) {
+    select((index + songs.length + step) % songs.length)
+  }
+
+  function seek(value: number) {
+    if (!audio.current) return
+    audio.current.currentTime = value
+    setTime(value)
+  }
+
+  return {
+    audio,
+    song,
+    index,
+    playing,
+    time,
+    duration: duration || song.duration,
+    error,
+    setPlaying,
+    onMetadata,
+    setTime,
+    setError,
+    select,
+    skip,
+    seek,
+    toggle: () => (audio.current?.paused ? play() : audio.current?.pause()),
+  }
+}
+
+const Playback = createContext<ReturnType<typeof usePlayback> | null>(null)
+
+export function MusicProvider({ children }: { children: ReactNode }) {
+  const player = usePlayback()
   return (
-    <section className="relative flex w-full flex-col items-center justify-center p-3 font-sans text-white select-none">
-      {/* 100% Cardless Layout - Elements float directly over background */}
+    <Playback.Provider value={player}>
+      {children}
+      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
+      <audio
+        ref={player.audio}
+        src={`${process.env.BASE_PATH || ''}/music/${player.song.file}.mp3`}
+        preload="metadata"
+        onPlay={() => player.setPlaying(true)}
+        onPause={() => player.setPlaying(false)}
+        onEnded={() => player.skip(1)}
+        onTimeUpdate={(event) => player.setTime(event.currentTarget.currentTime)}
+        onLoadedMetadata={(event) => player.onMetadata(event.currentTarget)}
+        onError={() => {
+          player.setPlaying(false)
+          player.setError(true)
+        }}
+      />
+    </Playback.Provider>
+  )
+}
 
-      {/* Top Metadata Area */}
-      <div className="pointer-events-none z-10 mb-1.5 min-h-[2.4rem] w-full text-center">
-        <p
-          key={activeIndex}
-          className={`song-title text-sm font-semibold break-words text-cyan-200 drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] ${direction === 'next' ? 'from-next' : 'from-prev'}`}
-        >
-          {activeSong.title}
-        </p>
-        <p
-          key={`artist-${activeIndex}`}
-          className={`song-artist mt-0.5 text-xs font-medium break-words text-slate-200 drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)] ${direction === 'next' ? 'from-next' : 'from-prev'}`}
-        >
-          {activeSong.artist}
-        </p>
-      </div>
+export function usePlayer() {
+  const value = useContext(Playback)
+  if (!value) throw new Error('MusicPlayer requires MusicProvider')
+  return value
+}
 
-      {/* Holographic Flowing Oscilloscope Waves */}
-      <div className="relative z-10 mb-3.5 h-10 w-full overflow-hidden">
-        <svg
-          viewBox="0 0 400 40"
-          className={`absolute inset-0 h-full w-[200%] transition-all duration-700 ${
-            isPlaying ? 'opacity-90' : 'scale-y-[0.15] opacity-25'
-          }`}
-        >
-          <defs>
-            <linearGradient id="cyan-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#06b6d4" />
-              <stop offset="100%" stopColor="#3b82f6" />
-            </linearGradient>
-            <linearGradient id="pink-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#ec4899" />
-              <stop offset="100%" stopColor="#8b5cf6" />
-            </linearGradient>
-          </defs>
-
-          {/* Wave 1: Flowing Left */}
-          <path
-            className={`wave-left ${isPlaying ? 'animate-flow-left' : ''}`}
-            d="M 0 20 Q 25 8, 50 20 T 100 20 T 150 20 T 200 20 Q 225 8, 250 20 T 300 20 T 350 20 T 400 20"
-            fill="none"
-            stroke="url(#cyan-grad)"
-            strokeWidth="2.2"
-          />
-
-          {/* Wave 2: Flowing Right */}
-          <path
-            className={`wave-right ${isPlaying ? 'animate-flow-right' : ''}`}
-            d="M 0 20 Q 20 12, 40 20 T 80 20 T 120 20 T 160 20 T 200 20 Q 220 12, 240 20 T 280 20 T 320 20 T 400 20"
-            fill="none"
-            stroke="url(#pink-grad)"
-            strokeWidth="1.8"
-            opacity="0.8"
-          />
-        </svg>
-      </div>
-
-      {/* Progress slider bar */}
-      <div className="z-10 mb-3.5 flex w-full items-center gap-2">
-        <span className="text-xs font-medium text-slate-200 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-          {formatTime(currentTime)}
-        </span>
-        {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
-        <div
-          onClick={handleProgressBarClick}
-          className="group relative h-1 flex-1 cursor-pointer rounded-full bg-white/10 transition-all hover:h-1.5"
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-cyan-400 to-sky-400 shadow-[0_0_8px_rgba(6,182,212,0.6)] transition-[width] duration-150"
-            style={{ width: `${playProgress}%` }}
-          />
-          {/* Glowing Playhead dot */}
-          <span
-            className="absolute top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full border border-white bg-slate-900 opacity-0 shadow-md transition-opacity duration-200 group-hover:opacity-100"
-            style={{ left: `calc(${playProgress}% - 5px)` }}
-          />
+export default function MusicPlayer() {
+  const { song, playing, time, duration, index, error, select, skip, seek, toggle } = usePlayer()
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="turntable">
+      <div className="track">
+        <div className="sleeve" data-playing={playing}>
+          <Image alt="" src={`/static/images/${song.art}`} width={100} height={100} unoptimized />
         </div>
-        <span className="text-xs font-medium text-slate-200 tabular-nums drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]">
-          {formatTime(realDuration)}
-        </span>
-      </div>
-
-      {/* Sleek, Borderless Floating Controls */}
-      <div className="z-10 flex w-full items-center justify-between px-2">
-        <button
-          type="button"
-          onClick={() => switchSong(-1)}
-          aria-label="Previous song"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition duration-300 hover:scale-105 hover:text-cyan-400 active:scale-95"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="h-4.5 w-4.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
-          >
-            <path d="M6 6h2v12H6zm3.5 6l8.5 6V6z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={togglePlay}
-          aria-label={isPlaying ? 'Pause music' : 'Play music'}
-          className={`flex h-10 w-10 items-center justify-center rounded-full border border-white/10 shadow-lg transition duration-300 hover:scale-105 active:scale-95 ${
-            isPlaying
-              ? 'border-cyan-500/30 bg-cyan-500/10 text-cyan-400 shadow-[0_0_12px_rgba(6,182,212,0.3)]'
-              : 'bg-white/5 text-white/80 hover:bg-white/10 hover:text-white'
-          }`}
-        >
-          {isPlaying ? (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="h-4.5 w-4.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
-            >
-              <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              className="ml-0.5 h-4.5 w-4.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
-            >
-              <path d="M8 5v14l11-7z" />
-            </svg>
-          )}
-        </button>
-
-        <button
-          type="button"
-          onClick={() => switchSong(1)}
-          aria-label="Next song"
-          className="flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition duration-300 hover:scale-105 hover:text-cyan-400 active:scale-95"
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="h-4.5 w-4.5 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
-          >
-            <path d="M6 18l8.5-6L6 6zm9-12h2v12h-2z" />
-          </svg>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setShowPlaylist((prev) => !prev)}
-          aria-label="Toggle playlist"
-          className={`flex h-8 w-8 items-center justify-center rounded-full transition duration-300 ${
-            showPlaylist ? 'text-cyan-400' : 'text-white/50 hover:text-white'
-          }`}
-        >
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2.5"
-            strokeLinecap="round"
-            className="h-4 w-4 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)]"
-          >
-            <line x1="8" y1="6" x2="21" y2="6" />
-            <line x1="8" y1="12" x2="21" y2="12" />
-            <line x1="8" y1="18" x2="21" y2="18" />
-            <circle cx="3" cy="6" r="1.2" fill="currentColor" stroke="none" />
-            <circle cx="3" cy="12" r="1.2" fill="currentColor" stroke="none" />
-            <circle cx="3" cy="18" r="1.2" fill="currentColor" stroke="none" />
-          </svg>
-        </button>
-      </div>
-
-      {/* Floating Playlist Drawer (Appears right over the layout) */}
-      <div
-        className={`absolute inset-0 z-20 flex flex-col border-y border-cyan-500/25 bg-slate-950 p-3 shadow-[0_0_24px_rgba(6,182,212,0.14)] transition-all duration-300 ${
-          showPlaylist
-            ? 'pointer-events-auto visible translate-y-0 opacity-100'
-            : 'pointer-events-none invisible translate-y-4 opacity-0'
-        }`}
-      >
-        <div className="mb-2.5 flex items-center justify-between border-b border-white/10 pb-1.5">
-          <h4 className="font-sans text-xs font-semibold tracking-wide text-cyan-200">PLAYLIST</h4>
-          <button
-            type="button"
-            onClick={() => setShowPlaylist(false)}
-            className="min-h-8 rounded-full bg-white/5 px-3 text-xs font-medium text-slate-200 transition hover:bg-white/10 hover:text-white"
-          >
-            CLOSE
-          </button>
+        <div className="track-info">
+          <div aria-live="polite">
+            <strong>{song.title}</strong>
+            <p>{song.artist}</p>
+          </div>
+          <div className="track-controls">
+            <button onClick={() => skip(-1)} aria-label="上一首">
+              <svg viewBox="0 0 24 24">
+                <path d="M5 5h2v14H5zm4 7 10 7V5z" />
+              </svg>
+            </button>
+            <button onClick={toggle} className="play" aria-label={playing ? '暂停' : '播放'}>
+              <svg viewBox="0 0 24 24">
+                <path d={playing ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M6 4v16l13-8z'} />
+              </svg>
+            </button>
+            <button onClick={() => skip(1)} aria-label="下一首">
+              <svg viewBox="0 0 24 24">
+                <path d="m5 5 10 7-10 7zm12 0h2v14h-2z" />
+              </svg>
+            </button>
+            <button onClick={() => setOpen(!open)} aria-expanded={open} aria-label="播放列表">
+              <svg viewBox="0 0 24 24">
+                <path d="M3 5h18v2H3zm0 6h18v2H3zm0 6h12v2H3z" />
+              </svg>
+            </button>
+          </div>
         </div>
-        <div className="no-scrollbar flex-1 space-y-1.5 overflow-y-auto pr-0.5">
-          {SONGS.map((song, idx) => (
+      </div>
+      <div className="track-time">
+        <span>{formatTime(time)}</span>
+        <input
+          type="range"
+          aria-label="播放进度"
+          min="0"
+          max={duration}
+          step="1"
+          value={time}
+          onChange={(e) => seek(Number(e.target.value))}
+          style={{ '--progress': (time / duration) * 100 + '%' } as React.CSSProperties}
+        />
+        <span>{formatTime(duration)}</span>
+      </div>
+      {error && <p role="status">音频暂不可用，请切换曲目或重试。</p>}
+      {open && (
+        <div className="track-list">
+          {songs.map((item, i) => (
             <button
-              key={idx}
+              key={item.file}
+              aria-current={i === index}
               onClick={() => {
-                if (idx !== activeIndex) {
-                  setDirection(idx > activeIndex ? 'next' : 'prev')
-                  setActiveIndex(idx)
-                }
-                setShowPlaylist(false)
+                select(i)
+                setOpen(false)
               }}
-              className={`flex w-full items-center justify-between rounded-lg px-2.5 py-1.5 text-left transition ${
-                idx === activeIndex
-                  ? 'border border-cyan-500/20 bg-cyan-500/15 font-medium text-cyan-400'
-                  : 'border border-transparent text-slate-200 hover:bg-white/5 hover:text-white'
-              }`}
             >
-              <div className="min-w-0 pr-3">
-                <p className="text-sm break-words">{song.title}</p>
-                <p className="mt-0.5 text-xs break-words text-slate-300">{song.artist}</p>
-              </div>
-              <span className="shrink-0 text-xs text-slate-300 tabular-nums">{song.duration}</span>
+              {item.title}
+              <span>{formatTime(item.duration)}</span>
             </button>
           ))}
         </div>
-      </div>
-
-      {error && (
-        <p className="absolute bottom-1 text-center text-xs font-medium text-rose-200">{error}</p>
       )}
-
-      {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-      <audio
-        ref={audioRef}
-        src={activeSong.src}
-        preload="metadata"
-        onPlay={() => setIsPlaying(true)}
-        onPause={() => setIsPlaying(false)}
-        onEnded={handleEnded}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setAudioDuration(event.currentTarget.duration)}
-        onError={() => {
-          setIsPlaying(false)
-          setError('音频加载失败')
-        }}
-      />
-
-      <style jsx>{`
-        .song-title,
-        .song-artist {
-          animation-duration: 480ms;
-          animation-fill-mode: both;
-          animation-timing-function: cubic-bezier(0.19, 1, 0.22, 1);
-        }
-
-        .from-next {
-          animation-name: from-next;
-        }
-
-        .from-prev {
-          animation-name: from-prev;
-        }
-
-        /* Oscilloscope Looping Animations */
-        .animate-flow-left {
-          animation: flow-left 3.2s linear infinite;
-        }
-
-        .animate-flow-right {
-          animation: flow-right 3.6s linear infinite;
-        }
-
-        @keyframes flow-left {
-          from {
-            transform: translate3d(0, 0, 0);
-          }
-          to {
-            transform: translate3d(-200px, 0, 0);
-          }
-        }
-
-        @keyframes flow-right {
-          from {
-            transform: translate3d(-200px, 0, 0);
-          }
-          to {
-            transform: translate3d(0, 0, 0);
-          }
-        }
-
-        @keyframes from-next {
-          from {
-            transform: translateY(8px);
-            filter: blur(2px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            filter: blur(0);
-            opacity: 1;
-          }
-        }
-
-        @keyframes from-prev {
-          from {
-            transform: translateY(-8px);
-            filter: blur(2px);
-            opacity: 0;
-          }
-          to {
-            transform: translateY(0);
-            filter: blur(0);
-            opacity: 1;
-          }
-        }
-
-        .no-scrollbar::-webkit-scrollbar {
-          display: none;
-        }
-        .no-scrollbar {
-          -ms-overflow-style: none;
-          scrollbar-width: none;
-        }
-      `}</style>
-    </section>
+    </div>
   )
 }

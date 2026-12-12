@@ -5,52 +5,31 @@ import siteMetadata from '@/data/siteMetadata'
 import headerNavLinks from '@/data/headerNavLinks'
 import Link from './Link'
 import MobileNav from './MobileNav'
-import Magnetic from './Magnetic'
 import Image from './Image'
 
 const Header = () => {
   const pathname = usePathname().replace(/\/+$/, '') || '/'
   const isActive = (href: string) =>
-    href === '/' ? pathname === '/' : pathname === href || pathname.startsWith(`${href}/`)
+    href === '/'
+      ? pathname === '/' || pathname.startsWith('/page/')
+      : pathname === href ||
+        pathname.startsWith(`${href}/`) ||
+        (href === '/articles' && pathname.startsWith('/tags'))
   return (
     <header className="header-elegant relative z-50 flex items-center justify-between bg-transparent py-5">
-      <Link href="/" aria-label={siteMetadata.headerTitle}>
-        <div className="group/logo flex items-center gap-3.5 transition-all duration-400">
-          <Magnetic range={50} actionStrength={0.25}>
-            <div className="header-avatar-ring relative cursor-pointer">
-              <Image
-                src="/static/images/kieran-icon.jpg"
-                alt=""
-                aria-hidden="true"
-                width={40}
-                height={40}
-                className="h-10 w-10 rounded-full object-cover"
-              />
-            </div>
-          </Magnetic>
-          {typeof siteMetadata.headerTitle === 'string' ? (
-            <div className="header-brand">
-              <div className="font-display text-lg font-light tracking-[0.22em] text-white/90 uppercase transition-colors duration-300 group-hover/logo:text-white">
-                {siteMetadata.headerTitle}
-              </div>
-              <div className="header-brand-note font-heading mt-0.5 text-[8px] font-semibold tracking-[0.32em] text-white/35 uppercase">
-                Notes · Research · Works
-              </div>
-            </div>
-          ) : (
-            siteMetadata.headerTitle
-          )}
-        </div>
+      <Link href="/" className="site-signature" aria-label={siteMetadata.headerTitle}>
+        <Image src="/static/images/kieran-icon.jpg" alt="" width={36} height={36} priority />
+        {siteMetadata.author}
       </Link>
-      <div className="flex items-center leading-5 sm:-mr-2">
-        <nav aria-label="主导航" className="header-nav hidden items-center gap-x-1 sm:flex">
+      <div className="site-actions">
+        <nav aria-label="主导航" className="header-nav hidden items-center md:flex">
           {headerNavLinks.map((link) =>
             link.children ? (
               <div key={link.title} className="group relative">
                 <Link
                   href={link.href}
                   aria-current={isActive(link.href) ? 'page' : undefined}
-                  className="header-nav-link font-heading inline-flex items-center gap-1 px-3.5 py-2 text-[11px] font-bold tracking-[0.2em] uppercase"
+                  className="header-nav-link"
                 >
                   {link.title}
                   <span
@@ -80,13 +59,28 @@ const Header = () => {
                 key={link.title}
                 href={link.href}
                 aria-current={isActive(link.href) ? 'page' : undefined}
-                className="header-nav-link font-heading px-3.5 py-2 text-[11px] font-bold tracking-[0.2em] uppercase"
+                className="header-nav-link"
               >
                 {link.title}
               </Link>
             )
           )}
         </nav>
+        <Link className="site-search" href="/articles#search-posts" aria-label="搜索文章">
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="10.5" cy="10.5" r="7.25" />
+            <path d="m16 16 5 5" />
+          </svg>
+        </Link>
         <MobileNav />
       </div>
     </header>

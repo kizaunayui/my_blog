@@ -16,7 +16,7 @@ import siteMetadata from '@/data/siteMetadata'
 import { ThemeProviders } from './theme-providers'
 import { Metadata } from 'next'
 import Script from 'next/script'
-import MouseTracker from '@/components/MouseTracker'
+import { MusicProvider } from '@/components/MusicPlayer'
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteMetadata.siteUrl),
@@ -77,26 +77,29 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           color="#5bbad5"
         />
         <meta name="msapplication-TileColor" content="#000000" />
-        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff" />
-        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000" />
+        <meta name="theme-color" content="#101317" />
         <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
       </head>
-      <body className="overflow-x-clip bg-transparent text-black antialiased dark:text-white">
+      <body
+        id="top"
+        className="overflow-x-clip bg-transparent text-black antialiased dark:text-white"
+      >
         <ThemeProviders>
           <a className="skip-to-content" href="#main-content">
             跳转到正文
           </a>
-          <MouseTracker />
-          <RandomBackground basePath={basePath} />
-          <Analytics />
-          <SectionContainer>
-            <Header />
-            <main id="main-content" tabIndex={-1} className="mb-auto">
-              {children}
-            </main>
-            <Footer />
-          </SectionContainer>
-          <FloatingMusicPlayer />
+          <MusicProvider>
+            <RandomBackground basePath={basePath} />
+            <Analytics />
+            <SectionContainer>
+              <Header />
+              <main id="main-content" tabIndex={-1} className="mb-auto">
+                {children}
+              </main>
+              <Footer />
+            </SectionContainer>
+            <FloatingMusicPlayer />
+          </MusicProvider>
         </ThemeProviders>
         <Script
           id="baidu-push"
