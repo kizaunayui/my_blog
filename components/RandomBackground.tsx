@@ -19,19 +19,51 @@ const covers = [
 
 const interval = 5000
 const fadeTime = 950
-const wrap = (index: number) => (index + covers.length) % covers.length
 
-function useCoverIndex() {
-  const [index, setIndex] = useState(0)
-  useEffect(() => {
-    try {
-      const saved = Number(sessionStorage.getItem('site-bg-index'))
-      if (Number.isInteger(saved) && covers[saved]) setIndex(saved)
-    } catch {
-      // Storage is optional.
-    }
-  }, [])
-  return [index, setIndex] as const
+function savedCover() {
+  try {
+    const value = sessionStorage.getItem('site-bg-index')
+    if (value !== null && covers[Number(value)]) return Number(value)
+  } catch {
+    // Storage is optional.
+  }
+}
+
+function shuffle(pool: number[], avoid?: number) {
+  const order = [...pool]
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[order[i], order[j]] = [order[j], order[i]]
+  }
+  if (order.length > 1 && order[0] === avoid) {
+    const j = 1 + Math.floor(Math.random() * (order.length - 1))
+    ;[order[0], order[j]] = [order[j], order[0]]
+  }
+  return order
+}
+
+// Queue both directions so preloading and the arrows use the same shuffled order.
+function createRotation(first?: number, unavailable = new Set<number>()) {
+  const pool = covers.map((_, i) => i).filter((i) => !unavailable.has(i))
+  const ahead = shuffle(pool.filter((i) => i !== first))
+  const behind: number[] = []
+  let index = first ?? ahead.shift()!
+
+  function current() {
+    if (!behind.length) behind.push(...shuffle(pool, index))
+    if (!ahead.length) ahead.push(...shuffle(pool, index))
+    return { index, previous: behind[0], next: ahead[0] }
+  }
+
+  function move(step: number) {
+    const [from, to] = step > 0 ? [ahead, behind] : [behind, ahead]
+    to.unshift(index)
+    if (to.length > covers.length * 3) to.pop()
+    index = from.shift()!
+    return current()
+  }
+
+  return { current, move }
 }
 
 function CoverArrow({ back = false, onClick }: { back?: boolean; onClick: () => void }) {
@@ -57,7 +89,8 @@ function CoverArrow({ back = false, onClick }: { back?: boolean; onClick: () => 
 export function HomeCover() {
   const [name, ...rest] = siteMetadata.title.split(' ')
   const scene = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useCoverIndex()
+  const rotation = useRef<ReturnType<typeof createRotation> | null>(null)
+  const [{ index, previous, next }, setSelection] = useState({ index: 0, previous: 0, next: 0 })
   // Keep the outgoing images mounted through a burst of manual changes.
   const [layers, setLayers] = useState([0])
   const active = layers[0]
@@ -66,6 +99,12 @@ export function HomeCover() {
   const [visible, setVisible] = useState(false)
   const unavailable = useRef(new Set<number>())
   const running = visible && inView && !paused && active === index
+
+  useEffect(() => {
+    // Randomize only after hydration so the server and first client render match.
+    rotation.current ??= createRotation(savedCover())
+    setSelection(rotation.current.current())
+  }, [])
 
   useEffect(() => {
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -84,16 +123,9 @@ export function HomeCover() {
     }
   }, [])
 
-  const move = useCallback(
-    (step: number) => {
-      setIndex((from) => {
-        let next = wrap(from + step)
-        while (next !== from && unavailable.current.has(next)) next = wrap(next + step)
-        return next
-      })
-    },
-    [setIndex]
-  )
+  const move = useCallback((step: number) => {
+    if (rotation.current) setSelection(rotation.current.move(step))
+  }, [])
 
   useEffect(() => {
     if (!running) return
@@ -113,23 +145,28 @@ export function HomeCover() {
         if (cancelled) return
         if (!img.naturalWidth) {
           unavailable.current.add(index)
-          setIndex(active)
+          rotation.current = createRotation(active, unavailable.current)
+          setSelection(rotation.current.current())
           return
         }
       }
       if (cancelled) return
       setLayers((previous) => [index, ...previous.filter((i) => i !== index)])
-      try {
-        sessionStorage.setItem('site-bg-index', String(index))
-      } catch {
-        // Keep the choice in memory when session storage is disabled.
-      }
     }
     void reveal(image)
     return () => {
       cancelled = true
     }
-  }, [active, index, setIndex])
+  }, [active, index])
+
+  useEffect(() => {
+    if (active !== rotation.current?.current().index) return
+    try {
+      sessionStorage.setItem('site-bg-index', String(active))
+    } catch {
+      // Keep the choice in memory when session storage is disabled.
+    }
+  }, [active])
 
   useEffect(() => {
     if (layers.length < 2) return
@@ -150,13 +187,7 @@ export function HomeCover() {
     >
       <div className="cover-scene" ref={scene} aria-hidden="true">
         {covers.map((cover, i) => {
-          if (
-            !layers.includes(i) &&
-            index !== i &&
-            wrap(active + 1) !== i &&
-            wrap(active - 1) !== i
-          )
-            return null
+          if (!layers.includes(i) && index !== i && next !== i && previous !== i) return null
           return (
             <div
               className="cover-photo"
@@ -248,7 +279,8 @@ export default function RandomBackground({ basePath = '' }: { basePath?: string 
 }
 
 function PageBackdrop({ basePath, tribute }: { basePath: string; tribute: boolean }) {
-  const [index] = useCoverIndex()
+  const [index, setIndex] = useState(0)
+  useEffect(() => setIndex(savedCover() ?? 0), [])
   const cover = covers[index]
   const file = tribute ? 'niko-cologne-major-2026.jpg' : cover.file
   return (
