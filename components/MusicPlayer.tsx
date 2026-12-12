@@ -1,7 +1,8 @@
 'use client'
 
+import Image from 'next/image'
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import Image from './Image'
+import { albums } from '@/data/albumsData'
 
 const songs = [
   {
@@ -9,23 +10,26 @@ const songs = [
     artist: '牛尾憲輔',
     duration: 277,
     file: 'wind-glass-girls',
-    art: 'liz_blue_bird.jpeg',
+    albumId: '5yfxJ3DGaH6T2vk47J7MyY',
   },
   {
     title: 'Gravity',
     artist: 'TAEYEON',
     duration: 238,
     file: 'gravity',
-    art: 'taeyeon_concert_purple.webp',
+    albumId: '0h6wCpdgpSOAbYDDYJVuwr',
   },
   {
     title: 'Mice on Venus',
     artist: 'C418',
     duration: 281,
     file: 'mice-on-venus',
-    art: 'niko_m0nesy_yacht.webp',
+    albumId: '3Gt7rOjcZQoHCfnKl5AkK7',
   },
-]
+].map((song) => ({
+  ...song,
+  album: albums.find((album) => album.id === song.albumId),
+}))
 
 function formatTime(seconds: number) {
   return Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0')
@@ -142,7 +146,23 @@ export default function MusicPlayer() {
     <div className="turntable">
       <div className="track">
         <div className="sleeve" data-playing={playing}>
-          <Image alt="" src={`/static/images/${song.art}`} width={100} height={100} unoptimized />
+          {song.album ? (
+            <Image
+              key={song.album.id}
+              src={song.album.cover}
+              alt={`${song.album.title} 专辑封面`}
+              width={100}
+              height={100}
+              loading="eager"
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="grid aspect-square w-3/4 place-items-center rounded-sm bg-neutral-800"
+            >
+              ♫
+            </span>
+          )}
         </div>
         <div className="track-info">
           <div aria-live="polite">
