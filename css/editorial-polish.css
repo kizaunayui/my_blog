@@ -1399,6 +1399,7 @@ a.topic-link:hover {
   padding: 0;
   max-width: 42rem;
   min-width: 0;
+  container-type: inline-size;
 }
 .author-bio-copy {
   display: grid;
@@ -1420,6 +1421,76 @@ a.topic-link:hover {
 .author-page .author-bio-closing {
   padding: 0;
   background: none;
+}
+.author-stories {
+  display: grid;
+  margin-top: 1.75rem;
+  border-bottom: 1px solid var(--editorial-rule);
+}
+.author-stories .author-story {
+  display: grid;
+  grid-template-columns: clamp(5rem, 28%, 8rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1.15rem;
+  border-top: 1px solid var(--editorial-rule);
+  color: var(--reading-white);
+  text-decoration: none;
+}
+.author-story-photo {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  border-radius: 4px;
+}
+.author-story-photo img {
+  object-position: 65% center;
+}
+.author-story-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font: 500 1.55rem/1.2 var(--font-display);
+}
+.author-story-title svg {
+  color: var(--reading-secondary);
+}
+.author-story-description {
+  display: block;
+  margin-top: 0.45rem;
+  color: var(--reading-muted);
+  font: 400 0.9rem/1.8 var(--font-sans);
+  text-wrap: pretty;
+}
+.author-story:is(:hover, :focus-visible) .author-story-title,
+.author-story:is(:hover, :focus-visible) svg {
+  color: var(--reading-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .author-story-photo img {
+    transition: transform 400ms ease;
+  }
+  .author-story:is(:hover, :focus-visible) img {
+    transform: scale(1.04);
+  }
+}
+@container (min-width: 36rem) {
+  .author-stories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.4rem;
+    border-bottom: 0;
+  }
+  .author-stories .author-story {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    padding: 0;
+    border-top: 0;
+  }
+  .author-story-photo {
+    aspect-ratio: 16 / 10;
+  }
 }
 .author-page .author-content-area h2 {
   margin-top: 2.5rem;
@@ -1490,11 +1561,6 @@ a.topic-link:hover {
   .author-profile-aside > div:last-child svg {
     width: 1.25rem;
     height: 1.25rem;
-  }
-  .author-profile-card > a {
-    width: auto;
-    margin-top: 0;
-    padding-inline: 0.85rem;
   }
   .author-page .author-bio-copy p:not(.author-bio-lead) {
     font-size: 0.93rem;

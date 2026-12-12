@@ -9,6 +9,48 @@ interface Props {
   content: Omit<Authors, '_id' | '_raw' | 'body'>
 }
 
+interface PersonalLinkProps {
+  href: string
+  title: string
+  image: string
+  children: ReactNode
+}
+
+export function PersonalLink({ href, title, image, children }: PersonalLinkProps) {
+  return (
+    <Link href={href} className="author-story">
+      <span className="author-story-photo">
+        <Image
+          src={image}
+          alt=""
+          fill
+          sizes="(max-width: 639px) 28vw, (min-width: 768px) and (max-width: 959px) 128px, 212px"
+          className="object-cover"
+        />
+      </span>
+      <span>
+        <span className="author-story-title" lang="en">
+          {title}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 20 20"
+            width="16"
+            height="16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 16 16 4M5 4h11v11" />
+          </svg>
+        </span>
+        <span className="author-story-description">{children}</span>
+      </span>
+    </Link>
+  )
+}
+
 export default function AuthorLayout({ children, content }: Props) {
   const { name, avatar, occupation, company, email, twitter, bluesky, linkedin, github } = content
 
@@ -21,7 +63,7 @@ export default function AuthorLayout({ children, content }: Props) {
       </div>
 
       <div className="author-intro-grid">
-        <div className="author-profile-card space-y-5">
+        <div className="author-profile-card">
           <aside className="author-profile-aside text-center">
             <div className="author-avatar relative">
               {avatar && (
@@ -49,13 +91,6 @@ export default function AuthorLayout({ children, content }: Props) {
               <SocialIcon kind="bluesky" href={bluesky} />
             </div>
           </aside>
-          <Link
-            href="/about/me"
-            aria-label="reflexion"
-            className="editorial-action editorial-action--quiet font-heading inline-flex w-full items-center justify-center rounded-full border border-white/15 px-5 py-3 text-xs font-bold tracking-[0.2em] text-cyan-200 uppercase transition duration-300 hover:-translate-y-0.5 hover:border-white/25 hover:text-cyan-100"
-          >
-            reflexion
-          </Link>
         </div>
 
         <div className="author-content-area prose dark:prose-invert">{children}</div>
