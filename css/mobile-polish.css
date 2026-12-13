@@ -6,7 +6,7 @@
 @media (max-width: 767.98px) {
   /* ── Body overflow & iOS fixes ────────────────────────────────────────── */
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
   }
 
@@ -160,9 +160,7 @@
   }
 
   .home-hero + section > div:first-child h2,
-  .list-layout-heading h1,
   .tags-page-hero h1,
-  .author-heading h1,
   .post-title-card h1 {
     font-size: clamp(2.15rem, 10vw, 3.25rem);
     /* 中文两行标题需要 >=1.2 的行距,1.05 是拉丁展示字体的取值 */
@@ -339,13 +337,6 @@
 
   .content-update-tags {
     margin-top: 0.75rem;
-  }
-
-  .scroll-actions {
-    right: auto;
-    bottom: max(0.75rem, env(safe-area-inset-bottom));
-    left: max(0.75rem, env(safe-area-inset-left));
-    gap: 0.55rem;
   }
 
   .post-content-card pre {

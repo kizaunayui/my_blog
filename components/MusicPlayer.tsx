@@ -220,6 +220,13 @@ export default function MusicPlayer() {
               }}
             >
               {item.title}
+              {i === index && (
+                <span className="track-meter" aria-hidden="true" data-playing={playing}>
+                  <span />
+                  <span />
+                  <span />
+                </span>
+              )}
               <span>{formatTime(item.duration)}</span>
             </button>
           ))}

@@ -62,9 +62,11 @@ export default function ListLayoutWithTags({
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('全部')
   const [topic, setTopic] = useState('全部')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const categories = Array.from(new Set(posts.map((post) => post.category || '文章')))
   const topics = Array.from(new Set(posts.flatMap((post) => post.tags || [])))
-  const filtering = Boolean(query.trim()) || category !== '全部' || topic !== '全部'
+  const selectedFilters = [category, topic].filter((value) => value !== '全部')
+  const filtering = Boolean(query.trim()) || selectedFilters.length > 0
   const displayPosts = filtering
     ? posts.filter(
         (post) =>
@@ -129,54 +131,81 @@ export default function ListLayoutWithTags({
         </aside>
 
         <div className="list-content min-w-0 flex-1">
-          <div className="archive-controls mb-6 grid gap-4 sm:grid-cols-2">
-            <label className="sm:col-span-2">
-              搜索文章
+          <div className="archive-controls">
+            <label className="archive-search">
+              <span className="sr-only">搜索文章</span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.65"
+              >
+                <circle cx="10.5" cy="10.5" r="7.25" />
+                <path d="m16 16 5 5" />
+              </svg>
               <input
                 type="search"
                 id="search-posts"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder="搜索标题、摘要或主题"
-                className="mt-2 w-full"
               />
             </label>
-            <label>
-              内容类型
-              <select
-                value={category}
-                onChange={(event) => setCategory(event.target.value)}
-                className="mt-2 w-full"
-              >
-                <option>全部</option>
-                {categories.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              主题标签
-              <select
-                value={topic}
-                onChange={(event) => setTopic(event.target.value)}
-                className="mt-2 w-full"
-              >
-                <option>全部</option>
-                {topics.map((value) => (
-                  <option key={value}>{value}</option>
-                ))}
-              </select>
-            </label>
+            <button
+              type="button"
+              className="archive-toggle"
+              aria-expanded={filtersOpen}
+              aria-controls="archive-filters"
+              onClick={() => setFiltersOpen(!filtersOpen)}
+            >
+              <span className="disclosure-label">{filtersOpen ? '收起' : '筛选'}</span>
+            </button>
+            <div id="archive-filters">
+              <label>
+                内容类型
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className="mt-2 w-full"
+                >
+                  <option>全部</option>
+                  {categories.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+              <label className="archive-topic">
+                主题标签
+                <select
+                  value={topic}
+                  onChange={(event) => setTopic(event.target.value)}
+                  className="mt-2 w-full"
+                >
+                  <option>全部</option>
+                  {topics.map((value) => (
+                    <option key={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
           </div>
           {filtering && (
-            <p role="status" className="mb-4 text-slate-200">
-              找到 {displayPosts.length} 篇文章{' '}
+            <p role="status" className="archive-results">
+              找到 {displayPosts.length} 篇文章
+              {selectedFilters.map((filter, i) => (
+                <span key={i}>{filter}</span>
+              ))}
               <button
-                className="ml-3 text-cyan-200 underline"
+                type="button"
+                className="underline"
                 onClick={() => {
                   setQuery('')
                   setCategory('全部')
                   setTopic('全部')
+                  setFiltersOpen(false)
                 }}
               >
                 清除筛选

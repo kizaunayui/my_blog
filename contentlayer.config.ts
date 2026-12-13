@@ -82,6 +82,7 @@ export const Blog = defineDocumentType(() => ({
   contentType: 'mdx',
   fields: {
     title: { type: 'string', required: true },
+    titleBreakAfter: { type: 'string' },
     date: { type: 'date', required: true },
     category: { type: 'string', default: '文章' },
     tags: { type: 'list', of: { type: 'string' }, default: [] },
@@ -90,6 +91,7 @@ export const Blog = defineDocumentType(() => ({
     summary: { type: 'string' },
     cover: { type: 'string' },
     pdf: { type: 'string' },
+    demoUrl: { type: 'string' },
     images: { type: 'json' },
     authors: { type: 'list', of: { type: 'string' } },
     layout: { type: 'string' },

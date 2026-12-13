@@ -1,16 +1,19 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import GithubSlugger from 'github-slugger'
 import type { Toc } from 'pliny/mdx-plugins'
 
 type PostTableOfContentsProps = {
   toc?: Toc
+  hasComments?: boolean
 }
 
-export default function PostTableOfContents({ toc = [] }: PostTableOfContentsProps) {
+export default function PostTableOfContents({ toc, hasComments }: PostTableOfContentsProps) {
+  const [expanded, setExpanded] = useState(false)
+  const toggle = useRef<HTMLButtonElement>(null)
   const [headings, setHeadings] = useState<Toc>(() =>
-    toc.filter((item) => item.depth >= 2 && item.depth <= 3)
+    (toc ?? []).filter((item) => item.depth >= 2 && item.depth <= 3)
   )
   const [activeId, setActiveId] = useState(() => headings[0]?.url.slice(1) || '')
 
@@ -30,6 +33,7 @@ export default function PostTableOfContents({ toc = [] }: PostTableOfContentsPro
 
     setHeadings(renderedHeadings)
     setActiveId(renderedHeadings[0]?.url.slice(1) || '')
+    setExpanded(false)
   }, [toc])
 
   useEffect(() => {
@@ -61,36 +65,77 @@ export default function PostTableOfContents({ toc = [] }: PostTableOfContentsPro
 
   if (headings.length === 0) return null
 
+  function closeOnEscape(event: KeyboardEvent) {
+    if (expanded && event.key === 'Escape') {
+      setExpanded(false)
+      toggle.current?.focus()
+    }
+  }
+
   return (
     <aside className="post-toc" aria-label="文章目录">
       <nav>
         <p className="post-toc-title">文章目录</p>
-        <ol className="post-toc-list">
-          {headings.map((heading) => {
-            const id = heading.url.slice(1)
+        <button
+          type="button"
+          ref={toggle}
+          className="post-toc-toggle"
+          aria-expanded={expanded}
+          aria-controls="post-outline"
+          onKeyDown={closeOnEscape}
+          onClick={() => setExpanded(!expanded)}
+        >
+          <span>
+            文章目录 <small>{headings.length} 节</small>
+          </span>
+          <span className="disclosure-label">{expanded ? '收起' : '展开'}</span>
+        </button>
+        <div id="post-outline">
+          <ol className="post-toc-list">
+            {headings.map((heading) => {
+              const id = heading.url.slice(1)
 
-            return (
-              <li key={heading.url} className={heading.depth === 3 ? 'post-toc-child' : undefined}>
-                <a
-                  href={heading.url}
-                  className={activeId === id ? 'is-active' : undefined}
-                  aria-current={activeId === id ? 'location' : undefined}
-                  onClick={(event) => {
-                    const target = document.getElementById(id)
-                    if (!target) return
-
-                    event.preventDefault()
-                    target.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                    window.history.replaceState(null, '', heading.url)
-                    setActiveId(id)
-                  }}
+              return (
+                <li
+                  key={heading.url}
+                  className={heading.depth === 3 ? 'post-toc-child' : undefined}
                 >
-                  {heading.value}
-                </a>
-              </li>
-            )
-          })}
-        </ol>
+                  <a
+                    href={heading.url}
+                    onKeyDown={closeOnEscape}
+                    className={activeId === id ? 'is-active' : undefined}
+                    aria-current={activeId === id ? 'location' : undefined}
+                    onClick={(event) => {
+                      const target = document.getElementById(id)
+                      if (!target) return
+
+                      event.preventDefault()
+                      setExpanded(false)
+                      // Resolve the destination after the narrow-screen outline collapses.
+                      requestAnimationFrame(() => {
+                        target.scrollIntoView({ block: 'start' })
+                      })
+                      window.history.replaceState(null, '', heading.url)
+                      setActiveId(id)
+                    }}
+                  >
+                    {heading.value}
+                  </a>
+                </li>
+              )
+            })}
+          </ol>
+          {hasComments && (
+            <a
+              className="post-toc-comments"
+              href="#comment"
+              onKeyDown={closeOnEscape}
+              onClick={() => setExpanded(false)}
+            >
+              前往评论 ↓
+            </a>
+          )}
+        </div>
       </nav>
     </aside>
   )

@@ -88,21 +88,21 @@ body:has(.post-study) .site-fixed-bg {
 }
 
 .post-study .post-content-card a {
-  color: #a5f3fc;
-  border-bottom-color: rgb(165 243 252 / 55%);
+  color: var(--reading-accent);
+  border-bottom-color: #e4cda98c;
   font-weight: 500;
 }
 
 .post-study .post-content-card a:is(:hover, :focus-visible) {
-  color: #ecfeff;
-  border-bottom-color: #ecfeff;
+  color: var(--reading-white);
+  border-bottom-color: var(--reading-white);
 }
 
 .post-study .post-content-card blockquote {
   margin-block: 1.5em;
   padding: 0.9rem 1.2rem;
   background: rgb(15 23 42 / 72%);
-  border-left: 3px solid #67e8f9;
+  border-left: 3px solid var(--reading-accent);
   border-radius: 0.35rem;
   box-shadow: none;
   font-style: normal;

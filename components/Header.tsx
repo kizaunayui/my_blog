@@ -6,15 +6,17 @@ import headerNavLinks from '@/data/headerNavLinks'
 import Link from './Link'
 import MobileNav from './MobileNav'
 import Image from './Image'
+import FloatingMusicPlayer from './FloatingMusicPlayer'
 
 const Header = () => {
   const pathname = usePathname().replace(/\/+$/, '') || '/'
-  const isActive = (href: string) =>
+  const activeHref = headerNavLinks.find(({ href }) =>
     href === '/'
       ? pathname === '/' || pathname.startsWith('/page/')
       : pathname === href ||
         pathname.startsWith(`${href}/`) ||
-        (href === '/articles' && pathname.startsWith('/tags'))
+        (href === '/articles' && (pathname === '/tags' || pathname.startsWith('/tags/')))
+  )?.href
   return (
     <header className="header-elegant relative z-50 flex items-center justify-between bg-transparent py-5">
       <Link href="/" className="site-signature" aria-label={siteMetadata.headerTitle}>
@@ -28,7 +30,7 @@ const Header = () => {
               <div key={link.title} className="group relative">
                 <Link
                   href={link.href}
-                  aria-current={isActive(link.href) ? 'page' : undefined}
+                  aria-current={activeHref === link.href ? 'page' : undefined}
                   className="header-nav-link"
                 >
                   {link.title}
@@ -58,7 +60,7 @@ const Header = () => {
               <Link
                 key={link.title}
                 href={link.href}
-                aria-current={isActive(link.href) ? 'page' : undefined}
+                aria-current={activeHref === link.href ? 'page' : undefined}
                 className="header-nav-link"
               >
                 {link.title}
@@ -66,7 +68,13 @@ const Header = () => {
             )
           )}
         </nav>
-        <Link className="site-search" href="/articles#search-posts" aria-label="搜索文章">
+        <FloatingMusicPlayer />
+        <Link
+          className="site-search"
+          data-inline-search={pathname === '/articles' || pathname.startsWith('/articles/page/')}
+          href="/articles#search-posts"
+          aria-label="搜索文章"
+        >
           <svg
             width="20"
             height="20"
@@ -81,7 +89,7 @@ const Header = () => {
             <path d="m16 16 5 5" />
           </svg>
         </Link>
-        <MobileNav />
+        <MobileNav activeHref={activeHref} />
       </div>
     </header>
   )

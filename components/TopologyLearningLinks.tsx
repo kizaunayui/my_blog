@@ -22,7 +22,7 @@ export default function TopologyLearningLinks({ topicId, placement = 'intro' }: 
             : '本专题的学习关系'
           : '学习模块目录'
       }
-      className="topology-learning-links not-prose my-8 rounded-2xl border border-cyan-400/25 bg-slate-950/90 p-5 text-sm leading-7 text-slate-200"
+      className="topology-learning-links not-prose my-8 border-y border-[var(--editorial-rule)] py-5 text-sm leading-7 text-slate-200"
     >
       {!selected ? (
         <>
@@ -33,7 +33,7 @@ export default function TopologyLearningLinks({ topicId, placement = 'intro' }: 
           {series.topics.map((topic) => {
             const topicStep = series.steps.find((item) => item.id === topic.step)!
             return (
-              <div key={topic.id} className="border-t border-cyan-400/20 py-3">
+              <div key={topic.id} className="border-t border-[var(--editorial-rule)] py-3">
                 <p className="m-0">
                   <Link href={moduleHref(topic.href)}>
                     模块 {topic.id} · {topic.title}

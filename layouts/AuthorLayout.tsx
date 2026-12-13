@@ -1,6 +1,6 @@
 import { ReactNode } from 'react'
 import type { Authors } from 'contentlayer/generated'
-import SocialIcon from '@/components/social-icons'
+import Link from '@/components/Link'
 import Image from '@/components/Image'
 
 interface Props {
@@ -9,7 +9,13 @@ interface Props {
 }
 
 export default function AuthorLayout({ children, content }: Props) {
-  const { name, avatar, occupation, company, email, twitter, bluesky, linkedin, github } = content
+  const { name, avatar, occupation, company, github, steam, spotify, bangumi, bilibili } = content
+  const platforms = [
+    ['Steam', steam],
+    ['Spotify', spotify],
+    ['Bangumi', bangumi],
+    ['Bilibili', bilibili],
+  ] as const
 
   return (
     <section className="author-page py-8 sm:py-12 md:py-14">
@@ -34,23 +40,31 @@ export default function AuthorLayout({ children, content }: Props) {
               )}
             </div>
             <h2 className="author-name font-serif text-2xl font-light text-white">{name}</h2>
-            <div className="font-heading text-xs font-semibold tracking-wider text-slate-200">
-              {occupation}
+            <div className="author-role font-heading">
+              {occupation} · {company}
             </div>
-            <div className="font-heading mt-1 text-[11px] tracking-wider text-slate-300">
-              {company}
-            </div>
-            <div className="flex justify-center space-x-3 pt-6">
-              <SocialIcon kind="mail" href={email ? `mailto:${email}` : undefined} />
-              <SocialIcon kind="github" href={github} />
-              <SocialIcon kind="linkedin" href={linkedin} />
-              <SocialIcon kind="x" href={twitter} />
-              <SocialIcon kind="bluesky" href={bluesky} />
-            </div>
+            {github && (
+              <Link className="author-github" href={github}>
+                GitHub <span aria-hidden="true">↗</span>
+              </Link>
+            )}
           </aside>
         </div>
 
-        <div className="author-content-area prose dark:prose-invert">{children}</div>
+        <div className="author-content-area prose dark:prose-invert">
+          {children}
+          <h2>我在这些地方</h2>
+          <nav className="author-social-links" aria-label="社交平台">
+            {platforms.map(
+              ([name, href]) =>
+                href && (
+                  <Link key={name} href={href}>
+                    {name} <span aria-hidden="true">↗</span>
+                  </Link>
+                )
+            )}
+          </nav>
+        </div>
       </div>
     </section>
   )

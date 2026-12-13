@@ -2,6 +2,7 @@ import type { Blog } from 'contentlayer/generated'
 import type { CoreContent } from 'pliny/utils/contentlayer'
 import Link from './Link'
 import Tag from './Tag'
+import { TitleText } from './PageTitle'
 
 const CHINESE_CHARS_PER_MINUTE = 400
 const ENGLISH_WORDS_PER_MINUTE = 225
@@ -38,6 +39,24 @@ function estimateReadingTime(raw?: string) {
   return minutes < 1 ? '不到 1 分钟' : `约 ${Math.round(minutes)} 分钟`
 }
 
+export function EntryArrow({ forward = false }: { forward?: boolean }) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      <path d={forward ? 'M2 10h16m-6-6 6 6-6 6' : 'M4 16 16 4M5 4h11v11'} />
+    </svg>
+  )
+}
+
 type EntryProps = {
   post: CoreContent<Blog>
   raw?: string
@@ -57,20 +76,8 @@ export default function Entry({ post, raw, heading: Heading = 'h2' }: EntryProps
       </div>
       <Heading className="entry-title">
         <Link href={`/articles/${slug}`}>
-          {title}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 20 20"
-            width="18"
-            height="18"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.4"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M4 16 16 4M5 4h11v11" />
-          </svg>
+          <TitleText title={title} titleBreakAfter={post.titleBreakAfter} />
+          <EntryArrow />
         </Link>
       </Heading>
       {summary && <p>{summary}</p>}

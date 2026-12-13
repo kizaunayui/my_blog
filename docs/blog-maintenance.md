@@ -69,3 +69,9 @@ recordedAt:
 ```yaml
 category: '项目研究'
 ```
+
+## 项目与作品页面
+
+`/content/projects` 会先展示带 `demoUrl` 的项目，再列出其他作品和研究笔记。
+在 MDX 的 frontmatter 里设置 `demoUrl` 为演示页面的完整网址，项目列表和详情页就会共用这个链接。
+长标题可用 `titleBreakAfter: '机器人'` 指定优先换行的位置。空间足够时仍显示在同一行，搜索和分享使用完整标题。

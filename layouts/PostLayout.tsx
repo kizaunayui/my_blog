@@ -3,7 +3,7 @@ import { CoreContent } from 'pliny/utils/contentlayer'
 import { allBlogs, type Blog, type Authors } from 'contentlayer/generated'
 import Comments from '@/components/Comments'
 import Link from '@/components/Link'
-import PageTitle from '@/components/PageTitle'
+import PageTitle, { TitleText } from '@/components/PageTitle'
 import Image from '@/components/Image'
 import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
@@ -27,11 +27,8 @@ function formatPostDate(date: string) {
 const defaultPostContentClassName =
   'post-content-card prose mx-auto w-full max-w-[46rem] p-1 sm:p-2 dark:prose-invert'
 
-const reflexionPostContentClassName =
-  'post-content-card prose mx-auto w-full max-w-[46rem] p-1 sm:p-2 dark:prose-invert prose-p:font-serif prose-p:text-[1.08rem] prose-p:leading-9 prose-p:text-slate-200 prose-p:tracking-normal dark:prose-p:text-slate-100 prose-h2:mt-16 prose-h2:mb-8 prose-h2:border-l-4 prose-h2:border-cyan-300/50 prose-h2:pl-5 prose-h2:font-sans prose-h2:text-2xl prose-h2:font-black prose-h2:tracking-normal prose-h2:text-white dark:prose-h2:border-cyan-300/40 dark:prose-h2:text-white prose-strong:block prose-strong:my-8 prose-strong:font-serif prose-strong:text-xl prose-strong:font-semibold prose-strong:leading-10 prose-strong:text-cyan-200 dark:prose-strong:text-cyan-100 prose-blockquote:border-l-4 prose-blockquote:border-cyan-400/30 prose-blockquote:pl-5 prose-blockquote:font-serif prose-blockquote:not-italic dark:prose-blockquote:border-cyan-300/25 prose-hr:my-14 prose-hr:border-white/10 dark:prose-hr:border-white/8'
-
-const animePostContentClassName =
-  'post-content-card prose mx-auto w-full max-w-[46rem] p-1 sm:p-2 dark:prose-invert prose-h2:mt-16 prose-h2:mb-8 prose-h2:border-l-4 prose-h2:border-cyan-300/50 prose-h2:pl-5 prose-h2:font-sans prose-h2:text-2xl prose-h2:font-black prose-h2:tracking-normal prose-h2:text-white dark:prose-h2:border-cyan-300/40 dark:prose-h2:text-white'
+const essayPostContentClassName = `${defaultPostContentClassName} essay-content`
+const reflexionPostContentClassName = `${essayPostContentClassName} prose-p:font-serif prose-p:text-[1.08rem] prose-p:leading-9 prose-p:text-slate-200 prose-p:tracking-normal dark:prose-p:text-slate-100 prose-strong:block prose-strong:my-8 prose-strong:font-serif prose-strong:text-xl prose-strong:font-semibold prose-strong:leading-10 prose-strong:text-[var(--reading-accent)] prose-blockquote:border-l-4 prose-blockquote:border-[var(--reading-accent)]/40 prose-blockquote:pl-5 prose-blockquote:font-serif prose-blockquote:not-italic dark:prose-blockquote:border-[var(--reading-accent)]/40 prose-hr:my-14 prose-hr:border-white/10 dark:prose-hr:border-white/8`
 
 type RecordedAt = {
   location?: string
@@ -73,7 +70,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
     slug === 'reflexion'
       ? reflexionPostContentClassName
       : slug === 'about-anime'
-        ? animePostContentClassName
+        ? essayPostContentClassName
         : defaultPostContentClassName
   const related = allBlogs
     .filter((post) => !post.draft && post.slug !== slug)
@@ -102,7 +99,9 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <span key={i}>{part}</span>
             ))}
           </div>
-          <PageTitle>{title}</PageTitle>
+          <PageTitle>
+            <TitleText title={title} titleBreakAfter={content.titleBreakAfter} />
+          </PageTitle>
           <div className="post-credits">
             {authorDetails.map((author) => (
               <Link key={author.name} href={author.twitter || '/about'} className="byline-author">
@@ -117,7 +116,10 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
         </header>
 
         <div className="post-reading-layout">
-          <PostTableOfContents toc={content.toc} />
+          <PostTableOfContents
+            toc={content.toc}
+            hasComments={Boolean(siteMetadata.comments?.provider)}
+          />
 
           <div className="post-reading-main space-y-6">
             {pdf && (
@@ -131,7 +133,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                   </div>
                   <Link
                     href={pdf}
-                    className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/25 hover:text-cyan-200"
+                    className="inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-3 text-sm font-semibold text-white transition hover:border-white/25 hover:text-[var(--reading-accent)]"
                   >
                     下载 PDF
                   </Link>
@@ -142,7 +144,14 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               </section>
             )}
 
-            <div className={postContentClassName}>{children}</div>
+            <div className={postContentClassName}>
+              {children}
+              {content.demoUrl && (
+                <p>
+                  <Link href={content.demoUrl}>打开演示 ↗</Link>
+                </p>
+              )}
+            </div>
 
             <nav className="post-neighbors" aria-label="切换文章">
               {prev && (prev.slug || prev.path) && (
@@ -172,10 +181,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
                 <ul className="space-y-3">
                   {related.map(({ post }) => (
                     <li key={post.slug}>
-                      <Link
-                        href={`/articles/${post.slug}`}
-                        className="text-cyan-200 hover:text-white"
-                      >
+                      <Link href={`/articles/${post.slug}`} className="hover:text-white">
                         {post.title} →
                       </Link>
                     </li>

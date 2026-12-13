@@ -8,16 +8,16 @@ import siteMetadata from '@/data/siteMetadata'
 const covers = [
   { file: 'taeyeon_background.webp', position: '84% 28%', mobile: '92% 30%' },
   { file: 'taeyeon_gravity.webp', position: '74% 47%', mobile: '67% 40%' },
-  { file: '若叶睦background.webp', position: '58% 25%', mobile: '48% 28%' },
-  { file: '若叶睦background 2.webp', position: '52% 35%', mobile: '43% 30%' },
-  { file: 'anmi_ukai.webp', position: '61% 26%', mobile: '54% 26%' },
-  { file: 'ask_shaohua.webp', position: '53% 34%', mobile: '42% 28%' },
-  { file: 'mint_hair_beach.webp', position: '55% 28%', mobile: '40% 30%' },
+  { file: '若叶睦background.webp', position: '58% 25%', mobile: '28% 28%', shade: true },
+  { file: '若叶睦background 2.webp', position: '52% 35%', mobile: '27% 30%', shade: true },
+  { file: 'anmi_ukai.webp', position: '61% 26%', mobile: '37% 26%', shade: true },
+  { file: 'ask_shaohua.webp', position: '53% 34%', mobile: '23% 28%', shade: true },
+  { file: 'mint_hair_beach.webp', position: '55% 28%', mobile: '1% 40%', shade: true },
   { file: 'niko_m0nesy_yacht.webp', position: '54% 47%', mobile: '40% 46%' },
-  { file: 'taeyeon_concert_purple.webp', position: '55% 46%', mobile: '44% 36%' },
+  { file: 'taeyeon_concert_purple.webp', position: '55% 46%', mobile: '8% 40%' },
 ]
 
-const interval = 5000
+const interval = 8000
 const fadeTime = 950
 
 function savedCover() {
@@ -89,6 +89,7 @@ function CoverArrow({ back = false, onClick }: { back?: boolean; onClick: () => 
 export function HomeCover() {
   const [name, ...rest] = siteMetadata.title.split(' ')
   const scene = useRef<HTMLDivElement>(null)
+  const swipe = useRef<{ x: number; y: number } | null>(null)
   const rotation = useRef<ReturnType<typeof createRotation> | null>(null)
   const [{ index, previous, next }, setSelection] = useState({ index: 0, previous: 0, next: 0 })
   // Keep the outgoing images mounted through a burst of manual changes.
@@ -178,6 +179,25 @@ export function HomeCover() {
     <section
       className="cover"
       aria-label="博客封面"
+      onPointerDown={(event) => {
+        swipe.current =
+          event.pointerType === 'touch' &&
+          event.isPrimary &&
+          !(event.target as Element).closest('.cover-controls')
+            ? { x: event.clientX, y: event.clientY }
+            : null
+      }}
+      onPointerCancel={() => {
+        swipe.current = null
+      }}
+      onPointerUp={(event) => {
+        const start = swipe.current
+        swipe.current = null
+        if (!start || event.pointerType !== 'touch') return
+        const dx = event.clientX - start.x
+        const dy = event.clientY - start.y
+        if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy) * 1.5) move(dx < 0 ? 1 : -1)
+      }}
       style={
         {
           '--cover-fade': fadeTime + 'ms',
@@ -195,6 +215,7 @@ export function HomeCover() {
               data-slide={i}
               data-active={i === active}
               data-wide={i < 2}
+              data-shade={cover.shade}
             >
               <Image
                 src={`/static/images/${cover.file}`}

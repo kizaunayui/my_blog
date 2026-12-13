@@ -9,7 +9,9 @@ export default function FloatingMusicPlayer() {
   const { playing } = usePlayer()
   const [open, setOpen] = useState(false)
   const [inlineVisible, setInlineVisible] = useState(false)
+  const [revealHeader, setRevealHeader] = useState(false)
   const trigger = useRef<HTMLButtonElement>(null)
+  const shell = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     setOpen(false)
@@ -23,6 +25,21 @@ export default function FloatingMusicPlayer() {
     return () => observer.disconnect()
   }, [pathname])
 
+  // On small screens a return scroll brings playback controls back within reach.
+  useEffect(() => {
+    setRevealHeader(false)
+    if (!playing) return
+    let last = window.scrollY
+    const onScroll = () => {
+      const y = window.scrollY
+      if (Math.abs(y - last) < 10 && y > 0) return
+      setRevealHeader(y > 90 && y < last)
+      last = y
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [playing, pathname])
+
   useEffect(() => {
     if (!open) return
     const closeOnEscape = (event: KeyboardEvent) => {
@@ -31,18 +48,33 @@ export default function FloatingMusicPlayer() {
         trigger.current?.focus()
       }
     }
+    const closeOutside = (event: Event) => {
+      if (!shell.current?.contains(event.target as Node)) setOpen(false)
+    }
     document.addEventListener('keydown', closeOnEscape)
-    return () => document.removeEventListener('keydown', closeOnEscape)
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('keydown', closeOnEscape)
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
   }, [open])
 
   return (
-    <div className="music-floating-shell" hidden={inlineVisible && !open}>
+    <div
+      ref={shell}
+      className="music-floating-shell"
+      data-inline-visible={inlineVisible && !open}
+      data-reveal-header={revealHeader || open}
+    >
       <button
         ref={trigger}
         type="button"
         className="music-trigger"
         data-playing={playing}
         aria-label={open ? '关闭音乐播放器' : '打开音乐播放器'}
+        aria-controls={open ? 'music-panel' : undefined}
         aria-expanded={open}
         onClick={() => setOpen(!open)}
       >
@@ -68,7 +100,11 @@ export default function FloatingMusicPlayer() {
           )}
         </svg>
       </button>
-      {open && <MusicPlayer />}
+      {open && (
+        <div id="music-panel">
+          <MusicPlayer />
+        </div>
+      )}
     </div>
   )
 }
