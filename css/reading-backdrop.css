@@ -1,0 +1,14 @@
+/* Reading pages keep their chosen image as a short masthead, not a fixed canvas.
+   The existing --paper document background takes over before the body text. */
+.page-backdrop[data-reading-page='true'][data-tribute] {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(10rem, 17vw, 13rem);
+  opacity: 0.18;
+  -webkit-mask-image: linear-gradient(to bottom, #000, #0009 35%, transparent 90%);
+  mask-image: linear-gradient(to bottom, #000, #0009 35%, transparent 90%);
+}
+
+.page-backdrop[data-reading-page='true'][data-tribute='true'] {
+  opacity: 0.24;
+}
