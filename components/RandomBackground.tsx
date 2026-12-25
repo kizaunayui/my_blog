@@ -290,16 +290,26 @@ export function HomeCover() {
 export default function RandomBackground({ basePath = '' }: { basePath?: string }) {
   const path = usePathname().replace(/\/+$/, '') || '/'
   if (path === '/' || path === '/study') return null
+  const readingPage = /^\/(articles|blog|about)(?:\/|$)/.test(path)
   return (
     <PageBackdrop
       key={path}
       basePath={basePath}
+      readingPage={readingPage}
       tribute={/^\/(blog|articles)\/niko-2016-2026$/.test(path)}
     />
   )
 }
 
-function PageBackdrop({ basePath, tribute }: { basePath: string; tribute: boolean }) {
+function PageBackdrop({
+  basePath,
+  tribute,
+  readingPage,
+}: {
+  basePath: string
+  tribute: boolean
+  readingPage: boolean
+}) {
   const [index, setIndex] = useState(0)
   useEffect(() => setIndex(savedCover() ?? 0), [])
   const cover = covers[index]
@@ -309,6 +319,7 @@ function PageBackdrop({ basePath, tribute }: { basePath: string; tribute: boolea
       aria-hidden="true"
       className="page-backdrop"
       data-tribute={tribute}
+      data-reading-page={readingPage || undefined}
       style={{
         backgroundImage: `url("${basePath}/static/images/${file}")`,
         backgroundPosition: tribute ? '62% center' : cover.position,

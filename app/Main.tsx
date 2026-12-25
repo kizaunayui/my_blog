@@ -5,6 +5,7 @@ import MusicPlayer from '@/components/MusicPlayer'
 import { HomeCover } from '@/components/RandomBackground'
 import Entry from '@/components/Entry'
 import EditorialPagination from '@/components/EditorialPagination'
+import styles from './home-featured.module.css'
 
 const POSTS_PER_PAGE = 5
 
@@ -49,6 +50,22 @@ export default function Home({ posts, initialDisplayPosts, pagination }: HomePro
       {currentPage === 1 && <HomeCover />}
       <div className="journal-layout" id="journal">
         <section aria-labelledby="recent-heading">
+          {currentPage === 1 && (
+            <nav className={styles.featured} aria-label="精选">
+              <p className={styles.label}>精选</p>
+              <ul>
+                <li>
+                  <Link href="/articles/reflexion">Reflexion</Link>
+                </li>
+                <li>
+                  <Link href="/articles/about-anime">Anime</Link>
+                </li>
+                <li>
+                  <Link href="/albums">Albums</Link>
+                </li>
+              </ul>
+            </nav>
+          )}
           <div className="journal-heading">
             <RecentHeading id="recent-heading">
               {currentPage === 1 ? '最近更新' : `最近更新 · 第 ${currentPage} 页`}
