@@ -19,11 +19,24 @@ export default function Comments({ slug }: { slug: string }) {
       ) : (
         <div className="flex justify-center py-4">
           <button
+            type="button"
             onClick={() => setLoadComments(true)}
-            className="editorial-action editorial-action--quiet group font-heading relative inline-flex items-center gap-2 overflow-hidden rounded-full border border-white/15 bg-transparent px-8 py-3.5 text-[10px] font-bold tracking-[0.2em] text-slate-200 uppercase transition-all duration-300 hover:border-cyan-500/35 hover:text-cyan-300 focus:outline-none"
+            className="inline-flex min-h-11 items-center gap-2.5 rounded-full border border-white/20 px-6 text-sm font-normal text-[var(--reading-muted)] transition-colors hover:border-[var(--reading-accent)] hover:text-[var(--reading-accent)]"
           >
-            <span className="relative z-10">点击加载评论 / Load Comments</span>
-            <span className="absolute inset-0 z-0 bg-gradient-to-r from-cyan-500/10 to-purple-500/10 opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+            <svg
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 17a9 9 0 1 1 4 3l-6 1z" />
+              <path d="M8 11h8m-8 4h5" />
+            </svg>
+            加载评论
           </button>
         </div>
       )}

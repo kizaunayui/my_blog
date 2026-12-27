@@ -10,6 +10,7 @@ import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import ScrollProgress from '@/components/ScrollProgress'
 import PostTableOfContents from '@/components/PostTableOfContents'
+import { EntryArrow } from '@/components/Entry'
 
 const editUrl = (path) => `${siteMetadata.siteRepo}/blob/main/data/${path}`
 const discussUrl = (slug) =>
@@ -155,40 +156,45 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
 
             <nav className="post-neighbors" aria-label="切换文章">
               {prev && (prev.slug || prev.path) && (
-                <Link href={articleHref(prev)}>
+                <Link href={articleHref(prev)} rel="prev">
                   <span>← 上一篇</span>
                   {prev.title}
                 </Link>
               )}
               {next && (next.slug || next.path) && (
-                <Link href={articleHref(next)}>
+                <Link href={articleHref(next)} rel="next">
                   <span>下一篇 →</span>
                   {next.title}
                 </Link>
               )}
             </nav>
-            <div className="post-footer-links">
-              <Link href="/articles">返回文章列表</Link>
-              <Link href={discussUrl(slug)} rel="nofollow">
-                在 X 上讨论
-              </Link>
-              <Link href={editUrl(filePath)}>在 GitHub 上查看</Link>
-            </div>
-
             {related.length > 0 && (
               <section className="related-posts" aria-label="相关文章">
-                <h2 className="mb-4 text-lg font-semibold text-white">相关文章</h2>
-                <ul className="space-y-3">
+                <h2>相关文章</h2>
+                <ul>
                   {related.map(({ post }) => (
                     <li key={post.slug}>
-                      <Link href={`/articles/${post.slug}`} className="hover:text-white">
-                        {post.title} →
+                      <Link href={`/articles/${post.slug}`}>
+                        <time dateTime={post.date}>
+                          {post.date.slice(0, 10).replaceAll('-', '.')}
+                        </time>
+                        <span>{post.title}</span>
+                        <EntryArrow />
                       </Link>
                     </li>
                   ))}
                 </ul>
               </section>
             )}
+            <div className="post-footer-links">
+              <Link href="/articles">返回文章列表</Link>
+              <Link href={discussUrl(slug)} rel="nofollow">
+                在 X 上讨论 <EntryArrow />
+              </Link>
+              <Link href={editUrl(filePath)}>
+                在 GitHub 上查看 <EntryArrow />
+              </Link>
+            </div>
             {siteMetadata.comments && (
               <div
                 className="post-comments px-1 py-4 text-center font-bold text-white sm:px-2 sm:py-6"
