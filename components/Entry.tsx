@@ -78,7 +78,7 @@ export default function Entry({ post, raw, heading: Heading = 'h2' }: EntryProps
         {record && <span>{record}</span>}
       </div>
       <Heading className="entry-title">
-        <Link href={`/articles/${slug}`}>
+        <Link href={`/articles/${slug}`} prefetch={false}>
           <TitleText title={title} titleBreakAfter={post.titleBreakAfter} />
           <EntryArrow />
         </Link>

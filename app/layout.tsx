@@ -77,7 +77,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           color="#5bbad5"
         />
         <meta name="msapplication-TileColor" content="#000000" />
-        <meta name="theme-color" content="#101317" />
+        <meta name="theme-color" content="#0d121d" />
         <link rel="alternate" type="application/rss+xml" href={`${basePath}/feed.xml`} />
       </head>
       <body

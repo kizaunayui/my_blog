@@ -27,7 +27,7 @@ export default function AuthorLayout({ children, content }: Props) {
 
       <div className="author-intro-grid">
         <div className="author-profile-card">
-          <aside className="author-profile-aside text-center">
+          <aside className="author-profile-aside text-center" aria-label="作者资料">
             <div className="author-avatar relative">
               {avatar && (
                 <Image

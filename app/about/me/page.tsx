@@ -40,7 +40,10 @@ export default function PersonalAboutPage() {
       </div>
 
       <div className="grid gap-10 pt-8 sm:pt-10 lg:grid-cols-[16rem_1fr] lg:gap-12">
-        <aside className="space-y-8 border-t border-white/10 pt-6 lg:border-t-0 lg:border-r lg:border-white/10 lg:pt-0 lg:pr-8">
+        <aside
+          aria-label="作者资料"
+          className="space-y-8 border-t border-white/10 pt-6 lg:border-t-0 lg:border-r lg:border-white/10 lg:pt-0 lg:pr-8"
+        >
           <section>
             <p className="font-heading text-[10px] font-bold tracking-[0.28em] text-cyan-300 uppercase">
               Profile
@@ -55,7 +58,7 @@ export default function PersonalAboutPage() {
             <dl className="space-y-5">
               {profileItems.map(([label, value]) => (
                 <div key={label}>
-                  <dt className="font-heading text-[10px] font-bold tracking-[0.22em] text-slate-500 uppercase">
+                  <dt className="font-heading text-xs font-medium tracking-[0.16em] text-slate-400 uppercase">
                     {label}
                   </dt>
                   <dd className="mt-1 text-sm text-slate-100">{value}</dd>
@@ -93,7 +96,7 @@ export default function PersonalAboutPage() {
           </nav>
         </aside>
 
-        <main className="min-w-0">
+        <article className="min-w-0">
           <header className="border-b border-white/10 pb-8">
             <p className="font-heading text-[10px] font-bold tracking-[0.28em] text-cyan-300 uppercase sm:text-xs">
               Personal Notes
@@ -117,7 +120,7 @@ export default function PersonalAboutPage() {
               />
             </div>
           </div>
-        </main>
+        </article>
       </div>
     </section>
   )

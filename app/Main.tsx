@@ -3,11 +3,36 @@ import Link from '@/components/Link'
 import Tag from '@/components/Tag'
 import MusicPlayer from '@/components/MusicPlayer'
 import { HomeCover } from '@/components/RandomBackground'
-import Entry from '@/components/Entry'
+import Entry, { EntryArrow } from '@/components/Entry'
 import EditorialPagination from '@/components/EditorialPagination'
 import styles from './home-featured.module.css'
 
 const POSTS_PER_PAGE = 5
+
+const featured = [
+  { href: '/articles/reflexion', title: 'Reflexion', description: '夜晚的随笔' },
+  { href: '/articles/about-anime', title: 'Anime', description: '与动画相遇' },
+  { href: '/albums', title: 'Albums', description: '我的专辑架' },
+]
+
+function FeaturedLinks() {
+  return (
+    <nav className={styles.featured} aria-label="精选">
+      <p className={styles.label}>精选</p>
+      <ul>
+        {featured.map(({ href, title, description }) => (
+          <li key={href}>
+            <Link href={href}>
+              <span lang="en">{title}</span>
+              <span className={styles.description}>{description}</span>
+              <EntryArrow />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
 type Pagination = {
   currentPage: number
@@ -47,25 +72,14 @@ export default function Home({ posts, initialDisplayPosts, pagination }: HomePro
 
   return (
     <>
-      {currentPage === 1 && <HomeCover />}
+      {currentPage === 1 && (
+        <>
+          <HomeCover />
+          <FeaturedLinks />
+        </>
+      )}
       <div className="journal-layout" id="journal">
         <section aria-labelledby="recent-heading">
-          {currentPage === 1 && (
-            <nav className={styles.featured} aria-label="精选">
-              <p className={styles.label}>精选</p>
-              <ul>
-                <li>
-                  <Link href="/articles/reflexion">Reflexion</Link>
-                </li>
-                <li>
-                  <Link href="/articles/about-anime">Anime</Link>
-                </li>
-                <li>
-                  <Link href="/albums">Albums</Link>
-                </li>
-              </ul>
-            </nav>
-          )}
           <div className="journal-heading">
             <RecentHeading id="recent-heading">
               {currentPage === 1 ? '最近更新' : `最近更新 · 第 ${currentPage} 页`}
@@ -86,7 +100,7 @@ export default function Home({ posts, initialDisplayPosts, pagination }: HomePro
           {pagination && <HomePagination {...pagination} />}
         </section>
 
-        <aside className="journal-aside">
+        <aside className="journal-aside" aria-label="音乐和话题">
           <section aria-labelledby="music-heading">
             <div className="journal-heading">
               <h2 id="music-heading">随便听听</h2>

@@ -1,16 +1,17 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { usePathname } from 'next/navigation'
 import Image from './Image'
+import Link from './Link'
 import siteMetadata from '@/data/siteMetadata'
 
 const covers = [
   { file: 'taeyeon_background.webp', position: '84% 28%', mobile: '92% 30%' },
-  { file: 'taeyeon_gravity.webp', position: '74% 47%', mobile: '67% 40%' },
+  { file: 'taeyeon_gravity.webp', position: '74% 41%', mobile: '67% 40%' },
   { file: '若叶睦background.webp', position: '58% 25%', mobile: '28% 28%', shade: true },
-  { file: '若叶睦background 2.webp', position: '52% 35%', mobile: '27% 30%', shade: true },
-  { file: 'anmi_ukai.webp', position: '61% 26%', mobile: '37% 26%', shade: true },
+  { file: '若叶睦background 2.webp', position: '52% 20%', mobile: '27% 30%', shade: true },
+  { file: 'anmi_ukai.webp', position: '61% 4%', mobile: '31% 8%', shade: true, high: true },
   { file: 'ask_shaohua.webp', position: '53% 34%', mobile: '23% 28%', shade: true },
   { file: 'mint_hair_beach.webp', position: '55% 28%', mobile: '1% 40%', shade: true },
   { file: 'niko_m0nesy_yacht.webp', position: '54% 47%', mobile: '40% 46%' },
@@ -66,9 +67,15 @@ function createRotation(first?: number, unavailable = new Set<number>()) {
   return { current, move }
 }
 
-function CoverArrow({ back = false, onClick }: { back?: boolean; onClick: () => void }) {
+type CoverArrowProps = {
+  back?: boolean
+  onClick: () => void
+  onKeyDown: (event: KeyboardEvent<HTMLButtonElement>) => void
+}
+
+function CoverArrow({ back = false, ...handlers }: CoverArrowProps) {
   return (
-    <button type="button" onClick={onClick} aria-label={back ? '上一张封面' : '下一张封面'}>
+    <button type="button" {...handlers} aria-label={back ? '上一张封面' : '下一张封面'}>
       <svg
         width="21"
         height="21"
@@ -96,6 +103,7 @@ export function HomeCover() {
   const [layers, setLayers] = useState([0])
   const active = layers[0]
   const [paused, setPaused] = useState(false)
+  const [preloadNeighbors, setPreloadNeighbors] = useState(false)
   const [inView, setInView] = useState(false)
   const [visible, setVisible] = useState(false)
   const unavailable = useRef(new Set<number>())
@@ -127,6 +135,22 @@ export function HomeCover() {
   const move = useCallback((step: number) => {
     if (rotation.current) setSelection(rotation.current.move(step))
   }, [])
+
+  function onArrowKey(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+      event.preventDefault()
+      move(event.key === 'ArrowLeft' ? -1 : 1)
+    }
+  }
+
+  // Give the first portrait and text priority. Warm both directions before the
+  // first rotation, or as soon as someone reaches for the controls.
+  useEffect(() => {
+    if (!running || preloadNeighbors) return
+    const timer = window.setTimeout(() => setPreloadNeighbors(true), 1800)
+    return () => window.clearTimeout(timer)
+  }, [running, preloadNeighbors])
 
   useEffect(() => {
     if (!running) return
@@ -183,7 +207,7 @@ export function HomeCover() {
         swipe.current =
           event.pointerType === 'touch' &&
           event.isPrimary &&
-          !(event.target as Element).closest('.cover-controls')
+          !(event.target as Element).closest('.cover-controls, a')
             ? { x: event.clientX, y: event.clientY }
             : null
       }}
@@ -207,7 +231,8 @@ export function HomeCover() {
     >
       <div className="cover-scene" ref={scene} aria-hidden="true">
         {covers.map((cover, i) => {
-          if (!layers.includes(i) && index !== i && next !== i && previous !== i) return null
+          const neighbor = preloadNeighbors && (i === next || i === previous)
+          if (!layers.includes(i) && index !== i && !neighbor) return null
           return (
             <div
               className="cover-photo"
@@ -216,6 +241,7 @@ export function HomeCover() {
               data-active={i === active}
               data-wide={i < 2}
               data-shade={cover.shade}
+              data-high={cover.high}
             >
               <Image
                 src={`/static/images/${cover.file}`}
@@ -237,22 +263,58 @@ export function HomeCover() {
         })}
       </div>
       <div className="cover-copy">
+        <div className="cover-edition" lang="en">
+          <svg width="34" height="24" viewBox="0 0 34 24" fill="none" aria-hidden="true">
+            <ellipse
+              cx="16"
+              cy="13"
+              rx="15"
+              ry="5"
+              transform="rotate(-24 16 13)"
+              stroke="currentColor"
+            />
+            <path
+              d="M15 1c.8 7 2 9 8 10-6 1-7.2 3-8 10-.8-7-2-9-8-10 6-1 7.2-3 8-10Z"
+              fill="currentColor"
+            />
+            <circle cx="28" cy="4" r="2" fill="var(--gravity-blue)" />
+          </svg>
+          Digital Garden
+        </div>
         <h1>
           {name} <em>{rest.join(' ')}</em>
         </h1>
-        <p>
-          随笔 <span>·</span> 学习笔记 <span>·</span> 项目实践
-        </p>
+        <nav className="cover-links" aria-label="按主题浏览">
+          <Link href="/tags/随笔" prefetch={false}>
+            随笔
+          </Link>
+          <Link href="/tags/学习笔记" prefetch={false}>
+            学习笔记
+          </Link>
+          <Link href="/content/projects">项目实践</Link>
+        </nav>
       </div>
-      <div className="cover-controls" role="group" aria-label="封面轮播">
+      <div
+        className="cover-controls"
+        role="group"
+        aria-label="封面轮播"
+        onFocus={() => setPreloadNeighbors(true)}
+        onPointerEnter={() => setPreloadNeighbors(true)}
+      >
+        <span className="cover-index" aria-hidden="true">
+          {String(active + 1).padStart(2, '0')}
+          <span>/</span>
+          {String(covers.length).padStart(2, '0')}
+        </span>
         <span className="sr-only" aria-live={paused ? 'polite' : 'off'}>
           第 {active + 1} 张，共 {covers.length} 张
         </span>
-        <CoverArrow back onClick={() => move(-1)} />
+        <CoverArrow back onClick={() => move(-1)} onKeyDown={onArrowKey} />
         <button
           type="button"
           aria-label={paused ? '开始自动轮播' : '暂停自动轮播'}
           onClick={() => setPaused((value) => !value)}
+          onKeyDown={onArrowKey}
         >
           <svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true" fill="none">
             <circle cx="16" cy="16" r="13" stroke="currentColor" opacity=".26" />
@@ -281,7 +343,7 @@ export function HomeCover() {
             )}
           </svg>
         </button>
-        <CoverArrow onClick={() => move(1)} />
+        <CoverArrow onClick={() => move(1)} onKeyDown={onArrowKey} />
       </div>
     </section>
   )

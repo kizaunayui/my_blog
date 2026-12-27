@@ -92,7 +92,10 @@ export default function ListLayoutWithTags({
       </div>
 
       <div className="list-layout-grid flex gap-6 sm:gap-8 md:gap-10">
-        <aside className="list-sidebar hidden h-fit max-h-[calc(100vh-3rem)] max-w-[250px] min-w-[250px] overflow-auto px-1 py-2 md:block">
+        <nav
+          aria-label="文章主题"
+          className="list-sidebar hidden h-fit max-h-[calc(100vh-3rem)] max-w-[250px] min-w-[250px] overflow-auto px-1 py-2 md:block"
+        >
           {pathname.startsWith('/articles') ? (
             <h2 className="font-heading archive-index-title">文章主题</h2>
           ) : (
@@ -117,6 +120,7 @@ export default function ListLayoutWithTags({
                   ) : (
                     <Link
                       href={`/tags/${slug(t)}`}
+                      prefetch={false}
                       className="archive-filter-link font-heading flex items-center justify-between py-2 transition"
                       aria-label={`查看与${t}相关的文章`}
                     >
@@ -128,7 +132,7 @@ export default function ListLayoutWithTags({
               )
             })}
           </ul>
-        </aside>
+        </nav>
 
         <div className="list-content min-w-0 flex-1">
           <div className="archive-controls">

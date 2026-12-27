@@ -89,7 +89,7 @@ body:has(.post-study) .site-fixed-bg {
 
 .post-study .post-content-card a {
   color: var(--reading-accent);
-  border-bottom-color: #e4cda98c;
+  border-bottom-color: var(--accent-rule);
   font-weight: 500;
 }
 
