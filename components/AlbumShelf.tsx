@@ -30,6 +30,14 @@ function circularOffset(index: number, current: number, count: number) {
 }
 
 const visibleRadius = 3.7
+const preloadRadius = visibleRadius + 1
+const coverSizes = '(max-width: 700px) min(76vw, 390px), clamp(440px, 36vw, 510px)'
+const indexSizes = '(max-width: 599px) 43vw, (max-width: 900px) 29vw, 195px'
+const previewSizes = '(min-resolution: 2dppx) 64px, 96px'
+
+function nearStart(index: number, count: number) {
+  return Math.abs(circularOffset(index, 0, count)) <= preloadRadius
+}
 
 // Express the whole rack in sleeve widths so the perspective survives resizing mid-swipe.
 function coverPose(offset: number, travel: number) {
@@ -88,6 +96,10 @@ function Arrow({ next = false }: { next?: boolean }) {
 
 export default function AlbumShelf({ albums }: { albums: Album[] }) {
   const [activeIndex, setActiveIndex] = useState(0)
+  const [showIndex, setShowIndex] = useState(false)
+  const indexRef = useRef<HTMLElement>(null)
+  const [upgraded, setUpgraded] = useState<ReadonlySet<number>>(() => new Set())
+  const requested = useRef(upgraded)
   const cards = useRef<(HTMLButtonElement | null)[]>([])
   const shades = useRef<(HTMLSpanElement | null)[]>([])
   const galleryRef = useRef<HTMLElement>(null)
@@ -115,12 +127,40 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
     [albums.length]
   )
 
+  // Keep the preview mounted underneath. Changing sizes on an existing img
+  // can clear its pixels for a frame, especially on reduced-motion jumps.
+  const promote = useCallback(
+    (index: number) => {
+      if (nearStart(index, albums.length) || requested.current.has(index)) return
+      const next = new Set(requested.current).add(index)
+      requested.current = next
+      setUpgraded(next)
+    },
+    [albums.length]
+  )
+
+  // Native lazy loading reaches well past the fold. Share the preview with
+  // the collection until the visitor approaches it or follows its anchor.
+  useEffect(() => {
+    const index = indexRef.current
+    if (!index || showIndex) return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setShowIndex(true)
+      },
+      { rootMargin: '160px 0px' }
+    )
+    observer.observe(index)
+    return () => observer.disconnect()
+  }, [showIndex])
+
   const paint = useCallback(
     (position: number, travel: number) => {
       let focusedCoverHidden = false
       cards.current.forEach((card, index) => {
         if (!card) return
         const offset = circularOffset(index, position, albums.length)
+        if (Math.abs(offset) <= preloadRadius) promote(index)
         if (Math.abs(offset) >= visibleRadius) {
           if (card.style.visibility !== 'hidden') {
             if (document.activeElement === card) focusedCoverHidden = true
@@ -146,7 +186,7 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
         cards.current[nearest]?.focus({ preventScroll: true })
       }
     },
-    [albums.length]
+    [albums.length, promote]
   )
 
   const commitSelection = useCallback(() => {
@@ -247,6 +287,15 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
     state.target = destination
     state.frequency = 14 - Math.min(3.5, Math.abs(destination - state.position) * 0.85)
     pendingIndex.current = ((destination % albums.length) + albums.length) % albums.length
+    // The selected caption intentionally lags behind the spring. Warm the
+    // actual destination first, then both edges of the circular travel path.
+    promote(pendingIndex.current)
+    const from = reduced.current ? destination : state.position
+    const middle = (from + destination) / 2
+    const reach = Math.abs(destination - from) / 2 + preloadRadius
+    cards.current.forEach((_, index) => {
+      if (Math.abs(circularOffset(index, middle, albums.length)) <= reach) promote(index)
+    })
     if (
       reduced.current ||
       (state.position === destination && state.speed === 0 && state.travel === 0)
@@ -291,8 +340,16 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
       <header className={styles.masthead}>
         <h1 className={styles.title}>The Albums That Compose Me</h1>
         {active && (
-          <a href="#album-collection" className={styles.collectionCount}>
-            <span>{number(albums.length)}</span> 张收藏 <span aria-hidden="true">↓</span>
+          <a
+            href="#album-collection"
+            className={styles.collectionCount}
+            aria-label={`浏览全部 ${albums.length} 张收藏，当前第 ${activeIndex + 1} 张`}
+            onClick={() => setShowIndex(true)}
+          >
+            <span className={styles.current}>{number(activeIndex + 1)}</span>
+            <span aria-hidden="true">/</span>
+            {number(albums.length)} <span className={styles.countLabel}>张收藏</span>
+            <span aria-hidden="true">↓</span>
           </a>
         )}
       </header>
@@ -363,6 +420,7 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
                 const offset = circularOffset(index, activeIndex, albums.length)
                 const distance = Math.abs(offset)
                 const initial = initialPoses[index]
+                const initialCover = nearStart(index, albums.length)
                 return (
                   <button
                     key={album.id}
@@ -390,13 +448,30 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
                         src={album.cover}
                         alt={`${album.title}${album.demo ? ' 临时示意封面' : ' 专辑封面'}`}
                         loading="eager"
+                        fetchPriority={initialCover ? undefined : 'low'}
                         width={640}
                         height={640}
-                        sizes="(max-width: 700px) min(76vw, 390px), clamp(440px, 36vw, 510px)"
+                        sizes={initialCover ? coverSizes : previewSizes}
                         priority={index === 0}
                         draggable={false}
                         style={{ objectPosition: album.coverPosition }}
                       />
+                      {upgraded.has(index) && (
+                        <Image
+                          src={album.cover}
+                          alt=""
+                          className={styles.detail}
+                          loading="eager"
+                          width={640}
+                          height={640}
+                          sizes={coverSizes}
+                          draggable={false}
+                          style={{ objectPosition: album.coverPosition }}
+                          onError={(event) => {
+                            event.currentTarget.hidden = true
+                          }}
+                        />
+                      )}
                       {album.demo && (
                         <span className={styles.coverType} aria-hidden="true">
                           <span>COLLECTION / {number(index + 1)}</span>
@@ -492,7 +567,12 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
               <p className={styles.trackEmpty}>暂无曲目信息</p>
             )}
           </section>
-          <section id="album-collection" className={styles.index} aria-label="全部专辑">
+          <section
+            id="album-collection"
+            ref={indexRef}
+            className={styles.index}
+            aria-label="全部专辑"
+          >
             <div className={styles.indexHeading}>
               <h2>全部收藏</h2>
               {albums.some((album) => album.demo) && <p>暂以示意封面展示</p>}
@@ -512,13 +592,21 @@ export default function AlbumShelf({ albums }: { albums: Album[] }) {
                     })
                   }}
                   onKeyDown={onKeyDown}
+                  onPointerEnter={() => promote(index)}
+                  onFocus={() => promote(index)}
                 >
                   <Image
                     src={album.cover}
                     alt=""
                     width={320}
                     height={320}
-                    sizes="(max-width: 599px) 43vw, (max-width: 900px) 29vw, 195px"
+                    sizes={
+                      nearStart(index, albums.length)
+                        ? coverSizes
+                        : showIndex
+                          ? indexSizes
+                          : previewSizes
+                    }
                     style={{ objectPosition: album.coverPosition }}
                   />
                   <span className={styles.indexText}>
