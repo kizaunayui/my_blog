@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import Link from '@/components/Link'
 import { elapsedAt, formatClock, initialTimer, readTimer, storageKey, toggleTimer } from './timer'
 import type { Timer } from './timer'
 import styles from './study.module.css'
@@ -114,6 +115,21 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
         ))}
       </div>
 
+      <Link href="/" className={styles.home} aria-label="返回首页">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+        >
+          <path d="M21 12H3m7-7-7 7 7 7" />
+        </svg>
+        首页
+      </Link>
+
       <div className={styles.viewControls}>
         <time className={styles.localTime} dateTime={localTime || undefined} title="当地时间">
           <span className="sr-only">当地时间 </span>
@@ -121,6 +137,23 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
         </time>
         {canFullscreen && (
           <button type="button" className={styles.fullscreen} onClick={toggleFullscreen}>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.65"
+            >
+              <path
+                d={
+                  fullscreen
+                    ? 'M9 3v6H3m12-6v6h6M3 15h6v6m6 0v-6h6'
+                    : 'M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5'
+                }
+              />
+            </svg>
             {fullscreen ? '退出全屏' : '全屏'}
           </button>
         )}
@@ -143,6 +176,9 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
               save(toggleTimer(timer, time), time)
             }}
           >
+            <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor">
+              <path d={running ? 'M3.5 2h3v12h-3zm6 0h3v12h-3z' : 'M4 1.75 14 8 4 14.25Z'} />
+            </svg>
             {running ? '暂停' : elapsed > 0 ? '继续' : '开始学习'}
           </button>
           <button

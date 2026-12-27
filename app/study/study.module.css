@@ -190,6 +190,95 @@
   visibility: hidden;
 }
 
+.home,
+.fullscreen svg,
+.primary svg {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .room {
+    --toolbar-y: clamp(1rem, 3.5svh, 2.5rem);
+    padding-bottom: clamp(2.75rem, 8svh, 6.5rem);
+  }
+
+  .backdrop::before {
+    position: absolute;
+    z-index: 1;
+    inset: 0 0 auto;
+    height: calc(var(--toolbar-y) + 8rem);
+    content: '';
+    background:
+      radial-gradient(ellipse 24rem 100% at 4% 0, rgb(5 10 17 / 66%) 25%, transparent),
+      radial-gradient(ellipse 30rem 100% at 95% 0, rgb(5 10 17 / 66%) 25%, transparent);
+  }
+
+  .room:not(:fullscreen) .home {
+    position: fixed;
+    top: var(--toolbar-y);
+    left: 5vw;
+    color: var(--reading-white);
+    text-shadow: 0 1px 5px #090f15;
+  }
+
+  .room:not(:fullscreen) .home,
+  .fullscreen,
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    font: 400 0.88rem/1.4 var(--font-sans);
+  }
+
+  .fullscreen svg,
+  .primary svg {
+    display: block;
+  }
+
+  .viewControls {
+    top: var(--toolbar-y);
+    right: 5vw;
+    column-gap: 1.15rem;
+    color: var(--reading-white);
+  }
+
+  .fullscreen {
+    padding: 0;
+  }
+
+  .room .home:hover,
+  .fullscreen:hover {
+    color: var(--reading-accent);
+  }
+
+  .desk h1 {
+    font-size: 0.95rem;
+  }
+
+  .clock {
+    font-size: clamp(4.25rem, min(6.6vw, 11svh), 6.25rem);
+    margin-block: 0.6rem 1.35rem;
+  }
+
+  .actions .primary {
+    border-color: rgb(244 227 197 / 65%);
+    padding-inline: 1.25rem;
+    min-width: 7.5rem;
+    color: #f5e6ce;
+    background: rgb(10 16 24 / 48%);
+    transition:
+      background-color 180ms,
+      color 180ms;
+  }
+
+  .actions .primary:is(:hover, :focus-visible) {
+    background: #f5e6ce;
+    color: var(--paper);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .scene {
     transition: none;
