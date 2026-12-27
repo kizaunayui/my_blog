@@ -102,7 +102,7 @@ const MobileNav = ({ activeHref }: { activeHref?: string }) => {
                   </button>
                 </div>
                 <nav ref={navRef} className="overflow-y-auto">
-                  {headerNavLinks.map((link) => (
+                  {headerNavLinks.map((link, index) => (
                     <div key={link.title} className="w-full">
                       <Link
                         href={link.href}
@@ -110,6 +110,9 @@ const MobileNav = ({ activeHref }: { activeHref?: string }) => {
                         className="mobile-nav-link"
                         onClick={onToggleNav}
                       >
+                        <span className="mobile-nav-number" aria-hidden="true">
+                          {String(index + 1).padStart(2, '0')}
+                        </span>
                         {link.title}
                       </Link>
                       {link.children && (

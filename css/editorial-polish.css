@@ -138,8 +138,24 @@ button:not(:disabled) {
   background: #ffffff32;
 }
 .mobile-nav-panel {
-  background: linear-gradient(155deg, #181d23, var(--paper) 60%);
+  isolation: isolate;
+  overflow: hidden;
+  background: var(--paper);
   color: var(--reading-white);
+}
+.mobile-nav-panel::before {
+  content: '';
+  position: absolute;
+  inset: 32% 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('/static/images/niko_m0nesy_yacht.webp') 50% bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, #0002 36%, #000b 84%, #0007);
+}
+@media (max-height: 670px) {
+  .mobile-nav-panel::before {
+    opacity: 0.32;
+  }
 }
 .mobile-nav-top {
   display: flex;
@@ -169,20 +185,28 @@ button:not(:disabled) {
 .mobile-nav-link {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  min-height: 3.8rem;
+  gap: 1.1rem;
+  min-height: clamp(3.5rem, 8.1dvh, 4.6rem);
   border-bottom: 1px solid var(--editorial-rule);
   color: #d5d7dc;
   font: 500 1.13rem/1.6 var(--font-serif);
   letter-spacing: 0.02em;
   transition: color 0.2s;
 }
+.mobile-nav-number {
+  min-width: 1.25rem;
+  color: var(--reading-secondary);
+  font: italic 500 1.02rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+}
+.mobile-nav-link[aria-current='page'] .mobile-nav-number,
 .mobile-nav-link[aria-current='page'] {
   color: var(--reading-accent);
 }
 .mobile-nav-link[aria-current='page']::after {
   content: '';
   width: 1.5rem;
+  margin-left: auto;
   height: 1.5px;
   background: currentColor;
 }
