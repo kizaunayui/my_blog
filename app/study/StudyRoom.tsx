@@ -23,6 +23,7 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
   const [timer, setTimer] = useState(initialTimer)
   const [now, setNow] = useState(0)
   const [scene, setScene] = useState(0)
+  const [autoRotate, setAutoRotate] = useState(true)
   const [canFullscreen, setCanFullscreen] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
   const [fullscreenNotice, setFullscreenNotice] = useState('')
@@ -48,15 +49,26 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
 
     sync()
     window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [])
+
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    function pauseForReducedMotion() {
+      if (preference.matches) setAutoRotate(false)
+    }
+    pauseForReducedMotion()
+    preference.addEventListener('change', pauseForReducedMotion)
+    return () => preference.removeEventListener('change', pauseForReducedMotion)
+  }, [])
+
+  useEffect(() => {
+    if (!autoRotate) return
     const rotation = window.setInterval(() => {
       setScene((index) => (index + 1) % backgrounds.length)
     }, rotationInterval)
-
-    return () => {
-      window.removeEventListener('storage', sync)
-      window.clearInterval(rotation)
-    }
-  }, [])
+    return () => window.clearInterval(rotation)
+  }, [autoRotate])
 
   useEffect(() => {
     let tick: number
@@ -135,8 +147,29 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
           <span className="sr-only">当地时间 </span>
           {localTime}
         </time>
+        <button
+          type="button"
+          className={styles.sceneControl}
+          onClick={() => setAutoRotate((value) => !value)}
+          title={autoRotate ? '暂停自动换景' : '每五分钟切换背景'}
+        >
+          {autoRotate ? '固定背景' : '自动换景'}
+        </button>
+        <button
+          type="button"
+          className={styles.sceneControl}
+          onClick={() => setScene((index) => (index + 1) % backgrounds.length)}
+          title="切换到下一张背景"
+        >
+          换景
+        </button>
         {canFullscreen && (
-          <button type="button" className={styles.fullscreen} onClick={toggleFullscreen}>
+          <button
+            type="button"
+            className={styles.fullscreen}
+            onClick={toggleFullscreen}
+            aria-label={fullscreen ? '退出全屏' : '全屏'}
+          >
             <svg
               aria-hidden="true"
               viewBox="0 0 24 24"
@@ -154,7 +187,7 @@ export default function StudyRoom({ basePath }: { basePath: string }) {
                 }
               />
             </svg>
-            {fullscreen ? '退出全屏' : '全屏'}
+            <span>{fullscreen ? '退出全屏' : '全屏'}</span>
           </button>
         )}
         <span role="status" className={styles.fullscreenNotice}>

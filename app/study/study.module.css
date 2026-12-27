@@ -19,6 +19,7 @@
 }
 
 .room {
+  --toolbar-y: max(0.75rem, env(safe-area-inset-top));
   display: grid;
   flex: 1;
   min-width: 0;
@@ -62,7 +63,16 @@
   inset: 0;
   content: '';
   background:
-    radial-gradient(ellipse at left bottom, rgb(8 13 19 / 68%), transparent 60%),
+    linear-gradient(
+      #090f15ad,
+      #090f158f calc(var(--toolbar-y) + 44px),
+      transparent calc(var(--toolbar-y) + 7rem)
+    ),
+    radial-gradient(
+      ellipse max(28rem, 55vw) max(28rem, 80svh) at left bottom,
+      rgb(8 13 19 / 72%) 24%,
+      transparent
+    ),
     linear-gradient(
       180deg,
       rgb(9 15 21 / 30%),
@@ -80,14 +90,15 @@
 
 .viewControls {
   position: fixed;
-  inset-block-start: max(0.75rem, env(safe-area-inset-top));
+  inset-block-start: var(--toolbar-y);
   inset-inline-end: max(0.9rem, env(safe-area-inset-right));
-  display: grid;
-  grid-template-columns: auto auto;
+  max-width: calc(100% - 6.25rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   align-items: center;
   column-gap: 0.35rem;
-  justify-items: end;
-  color: var(--reading-muted);
+  color: var(--reading-white);
   font-family: var(--font-sans);
   font-size: 0.875rem;
 }
@@ -102,7 +113,9 @@
   text-shadow: 0 1px 5px #090f15;
 }
 
-.fullscreen {
+.fullscreen,
+.sceneControl {
+  min-width: 44px;
   min-height: 44px;
   padding-inline: 0.65rem;
   font-size: 0.8125rem;
@@ -110,12 +123,16 @@
   cursor: pointer;
 }
 
-.fullscreen:hover {
-  color: var(--reading-white);
+.home:hover,
+.fullscreen:hover,
+.sceneControl:hover {
+  color: #c7daff;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
 }
 
 .fullscreenNotice {
-  grid-column: 1 / -1;
+  flex-basis: 100%;
   text-align: end;
 }
 
@@ -124,7 +141,7 @@
   align-items: center;
   gap: 0.65rem;
   margin: 0;
-  color: var(--reading-accent);
+  color: var(--reading-white);
   font-family: var(--font-display);
   font-size: 0.875rem;
   font-weight: 400;
@@ -134,7 +151,7 @@
 .desk h1::before {
   width: 1.25rem;
   height: 1px;
-  background: currentColor;
+  background: var(--reading-accent);
   content: '';
 }
 
@@ -190,10 +207,54 @@
   visibility: hidden;
 }
 
-.home,
+.home {
+  position: fixed;
+  inset-block-start: var(--toolbar-y);
+  inset-inline-start: max(0.75rem, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.35rem;
+  padding-inline: 0.25rem;
+  font-size: 0.8125rem;
+  color: var(--reading-white);
+  text-shadow: 0 1px 5px #090f15;
+}
+
+.room:fullscreen .home,
 .fullscreen svg,
 .primary svg {
   display: none;
+}
+
+.home:focus-visible,
+.fullscreen:focus-visible,
+.sceneControl:focus-visible {
+  outline: 2px solid var(--reading-accent);
+  outline-offset: 3px;
+  border-radius: 0.375rem;
+}
+
+@media (max-width: 479px) {
+  .fullscreen {
+    display: grid;
+    place-items: center;
+  }
+  .fullscreen svg {
+    display: block;
+  }
+  .fullscreen span {
+    display: none;
+  }
+
+  .viewControls {
+    column-gap: 0;
+  }
+  .fullscreen,
+  .sceneControl {
+    padding-inline: 0.4rem;
+    font-size: 0.75rem;
+  }
 }
 
 @media (min-width: 1024px) {
@@ -202,23 +263,8 @@
     padding-bottom: clamp(2.75rem, 8svh, 6.5rem);
   }
 
-  .backdrop::before {
-    position: absolute;
-    z-index: 1;
-    inset: 0 0 auto;
-    height: calc(var(--toolbar-y) + 8rem);
-    content: '';
-    background:
-      radial-gradient(ellipse 24rem 100% at 4% 0, rgb(5 10 17 / 66%) 25%, transparent),
-      radial-gradient(ellipse 30rem 100% at 95% 0, rgb(5 10 17 / 66%) 25%, transparent);
-  }
-
-  .room:not(:fullscreen) .home {
-    position: fixed;
-    top: var(--toolbar-y);
+  .home {
     left: 5vw;
-    color: var(--reading-white);
-    text-shadow: 0 1px 5px #090f15;
   }
 
   .room:not(:fullscreen) .home,
@@ -238,19 +284,12 @@
   }
 
   .viewControls {
-    top: var(--toolbar-y);
     right: 5vw;
     column-gap: 1.15rem;
-    color: var(--reading-white);
   }
 
   .fullscreen {
     padding: 0;
-  }
-
-  .room .home:hover,
-  .fullscreen:hover {
-    color: var(--reading-accent);
   }
 
   .desk h1 {
@@ -263,10 +302,10 @@
   }
 
   .actions .primary {
-    border-color: rgb(244 227 197 / 65%);
+    border-color: var(--accent-rule);
     padding-inline: 1.25rem;
     min-width: 7.5rem;
-    color: #f5e6ce;
+    color: var(--reading-white);
     background: rgb(10 16 24 / 48%);
     transition:
       background-color 180ms,
@@ -274,7 +313,7 @@
   }
 
   .actions .primary:is(:hover, :focus-visible) {
-    background: #f5e6ce;
+    background: var(--reading-accent);
     color: var(--paper);
   }
 }
