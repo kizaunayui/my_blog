@@ -42,7 +42,7 @@ export default function Home({ posts, initialDisplayPosts, pagination }: HomePro
   const counts = new Map<string, number>()
   posts.forEach(({ tags }) => tags?.forEach((tag) => counts.set(tag, (counts.get(tag) || 0) + 1)))
   const topics = Array.from(counts)
-    .sort((a, b) => b[1] - a[1])
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'))
     .slice(0, 10)
 
   return (
