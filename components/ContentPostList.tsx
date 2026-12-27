@@ -2,6 +2,7 @@ import type { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog } from 'contentlayer/generated'
 import { EntryArrow } from './Entry'
 import Link from './Link'
+import ProjectDrawing from './ProjectDrawing'
 import { TitleText } from './PageTitle'
 
 type ContentPostListProps = {
@@ -45,6 +46,7 @@ export default function ContentPostList({
               </h2>
               {items.map(({ slug, title, titleBreakAfter, summary, demoUrl }) => (
                 <article key={slug} className="entry">
+                  {demoUrl && <ProjectDrawing slug={slug} />}
                   <h3 className="entry-title">
                     <Link href={`/articles/${slug}`}>
                       <TitleText title={title} titleBreakAfter={titleBreakAfter} />

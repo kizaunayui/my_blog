@@ -1,0 +1,43 @@
+.drawing {
+  display: block;
+  width: min(31%, 19rem);
+  position: absolute;
+  inset: 50% 0 auto auto;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+:global(.collection .project-group) article:has(.drawing) {
+  position: relative;
+  display: block;
+  padding: 2rem 34% 1.35rem 0;
+}
+
+:global(.project-group) article:has(.drawing) p {
+  text-wrap: pretty;
+}
+
+:global(.project-group) article:has(.drawing) :global(.project-actions) {
+  margin-top: 0.65rem;
+}
+
+@media (max-width: 767.98px) {
+  :global(.collection .project-group) article:has(.drawing) {
+    padding: 1.35rem 0 0.85rem;
+  }
+
+  .drawing {
+    width: min(34%, 10rem);
+    inset: 1.1rem 0 auto auto;
+    transform: none;
+  }
+
+  :global(.project-group) article:has(.drawing) h3 {
+    display: flex;
+    align-items: center;
+    min-height: min(17vw, 5rem);
+    max-width: 68%;
+    margin-bottom: 0.9rem;
+    font-size: clamp(1rem, 5vw, 1.35rem);
+  }
+}
