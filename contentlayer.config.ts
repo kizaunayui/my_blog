@@ -5,6 +5,9 @@ import { slug } from 'github-slugger'
 import path from 'path'
 import { fromHtmlIsomorphic } from 'hast-util-from-html-isomorphic'
 // Remark packages
+import type { Root } from 'mdast'
+import type { Root as HastRoot } from 'hast'
+import { visit } from 'unist-util-visit'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import { remarkAlert } from 'remark-github-blockquote-alert'
@@ -74,6 +77,55 @@ async function createTagCount(allBlogs) {
   })
   const formatted = await prettier.format(JSON.stringify(tagCount, null, 2), { parser: 'json' })
   writeFileSync('./app/tag-data.json', formatted)
+}
+
+// A header made entirely of KaTeX may expose no accessible name. Use the
+// original notation before typesetting and leave mixed text/math cells alone.
+function remarkMathHeaders() {
+  return (tree: Root) => {
+    visit(tree, 'table', (table) => {
+      for (const cell of table.children[0]?.children ?? []) {
+        const [math] = cell.children
+        if (cell.children.length !== 1 || math.type !== 'inlineMath') continue
+        const label = math.value
+          .trim()
+          .replace(/_([A-Za-z])\b/g, ' 下标 $1')
+          .replaceAll('/', ' 斜杠 ')
+        if (!label) continue
+        const data = (cell.data ??= {})
+        const properties = (data.hProperties ??= {})
+        if (!properties.ariaLabel && !properties.ariaLabelledBy) properties.ariaLabel = label
+      }
+    })
+  }
+}
+
+// Some accessibility checks require accessible child text even when a table
+// header already has a correct explicit name. Keep the formula and MathML
+// intact while providing its equivalent spoken notation to assistive tools.
+function rehypeMathHeaderText() {
+  return (tree: HastRoot) => {
+    visit(tree, 'element', (node) => {
+      if (node.tagName !== 'th' || typeof node.properties.ariaLabel !== 'string') return
+      const label = node.properties.ariaLabel
+      const children = node.children.filter((child) => child.type !== 'text' || child.value.trim())
+      const hasMath =
+        children.length === 1 &&
+        children.some(
+          (child) =>
+            child.type === 'element' &&
+            Array.isArray(child.properties.className) &&
+            child.properties.className.includes('katex')
+        )
+      if (!hasMath) return
+      node.children.push({
+        type: 'element',
+        tagName: 'span',
+        properties: { className: ['sr-only'] },
+        children: [{ type: 'text', value: label }],
+      })
+    })
+  }
 }
 
 export const Blog = defineDocumentType(() => ({
@@ -150,6 +202,7 @@ export default makeSource({
       remarkGfm,
       remarkCodeTitles,
       remarkMath,
+      remarkMathHeaders,
       remarkImgToJsx,
       remarkAlert,
     ],
@@ -167,6 +220,7 @@ export default makeSource({
       ],
       rehypeKatex,
       rehypeKatexNoTranslate,
+      rehypeMathHeaderText,
       [rehypeCitation, { path: path.join(root, 'data') }],
       [rehypePrismPlus, { defaultLanguage: 'js', ignoreMissing: true }],
       rehypePresetMinify,

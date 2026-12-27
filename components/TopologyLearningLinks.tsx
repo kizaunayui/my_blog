@@ -18,8 +18,8 @@ export default function TopologyLearningLinks({ topicId, placement = 'intro' }: 
       aria-label={
         selected
           ? placement === 'footer'
-            ? '回到主线与继续阅读'
-            : '本专题的学习关系'
+            ? `模块 ${selected.id} · 回到主线与继续阅读`
+            : `模块 ${selected.id} · 本专题的学习关系`
           : '学习模块目录'
       }
       className="topology-learning-links not-prose my-8 border-y border-[var(--editorial-rule)] py-5 text-sm leading-7 text-slate-200"
