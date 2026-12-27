@@ -22,7 +22,13 @@ function formatPostDate(date: string) {
   const d = new Date(date)
   const pad = (n: number) => String(n).padStart(2, '0')
   const weekday = new Intl.DateTimeFormat('zh-CN', { weekday: 'long' }).format(d)
-  return `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())} · ${weekday}`
+  const stamp = `${d.getFullYear()}.${pad(d.getMonth() + 1)}.${pad(d.getDate())}`
+  return (
+    <>
+      <time dateTime={date}>{stamp}</time>
+      <span>{weekday}</span>
+    </>
+  )
 }
 
 const defaultPostContentClassName =
@@ -95,7 +101,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
       >
         <header className="post-header">
           <div className="post-byline">
-            <time dateTime={date}>{formatPostDate(date)}</time>
+            {formatPostDate(date)}
             {[record?.location, record?.weather].filter(Boolean).map((part, i) => (
               <span key={i}>{part}</span>
             ))}
