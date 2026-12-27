@@ -1,142 +1,93 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useRef, useState } from 'react'
 import Link from '@/components/Link'
 import PromptCopyButton from '@/components/PromptCopyButton'
 import type { PromptItem } from '@/data/promptsData'
 import { getPromptSlug } from '@/data/promptSlugs'
+import styles from './PromptLibrary.module.css'
 
 const allCategory = '全部'
 
-type PromptLibraryProps = {
-  prompts: PromptItem[]
-}
+export default function PromptLibrary({ prompts }: { prompts: PromptItem[] }) {
+  const [category, setCategory] = useState(allCategory)
+  const library = useRef<HTMLDivElement>(null)
+  const categories = [allCategory, ...new Set(prompts.map((item) => item.category))]
+  const filtered =
+    category === allCategory ? prompts : prompts.filter((p) => p.category === category)
 
-export default function PromptLibrary({ prompts }: PromptLibraryProps) {
-  const [selectedCategory, setSelectedCategory] = useState(allCategory)
-
-  const categories = useMemo(
-    () => [allCategory, ...Array.from(new Set(prompts.map((item) => item.category)))],
-    [prompts]
-  )
-
-  const filteredPrompts = useMemo(() => {
-    if (selectedCategory === allCategory) return prompts
-    return prompts.filter((item) => item.category === selectedCategory)
-  }, [prompts, selectedCategory])
+  function selectCategory(value: string) {
+    setCategory(value)
+    const top = library.current?.getBoundingClientRect().top
+    if (top !== undefined && top < 0) {
+      library.current?.scrollIntoView({ block: 'start', behavior: 'instant' })
+    }
+  }
 
   return (
-    <div className="pt-8 pb-10 sm:pt-12 sm:pb-14">
-      <section className="editorial-masthead border-b border-white/10 pb-7 sm:pb-9">
-        <p className="editorial-kicker">Prompt Archive · 提示词档案</p>
-        <h1 className="editorial-title prompt-page-title mt-2 font-serif text-3xl font-semibold tracking-wide text-white sm:text-4xl md:text-5xl">
-          Prompt Library
+    <div className={styles.library}>
+      <header className={styles.heading}>
+        <h1>
+          Prompt <em>Library</em>
         </h1>
-        <p className="editorial-summary mt-4 max-w-3xl text-sm leading-relaxed font-light text-slate-200 sm:text-base">
-          从实际学习、科研和写作任务中整理的常用模板。补充本次材料、范围和交付要求后使用。
-        </p>
-      </section>
+        <p>从实际学习、科研和写作任务中整理的常用模板。补充本次材料、范围和交付要求后使用。</p>
+      </header>
 
-      <div className="gap-8 lg:grid lg:grid-cols-[12rem_minmax(0,1fr)]">
-        <aside
-          aria-label="Prompt 分类筛选"
-          className="border-b border-white/10 py-5 sm:py-6 lg:border-b-0 lg:pr-2"
-        >
-          <div className="lg:sticky lg:top-24">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:block">
-              <div>
-                <p className="prompt-category-label font-heading font-medium text-slate-200 uppercase">
-                  Categories
-                </p>
-                <h2 className="mt-2 font-serif text-2xl font-light tracking-wide text-white">
-                  分类筛选
-                </h2>
-              </div>
-              <p className="text-sm font-light text-slate-300 lg:mt-5">
-                {filteredPrompts.length} / {prompts.length} 条
-              </p>
-            </div>
-            <div className="prompt-filter-strip mt-4 flex flex-wrap gap-2 lg:flex-col lg:gap-1.5 lg:border-l lg:border-white/10">
-              {categories.map((category) => {
-                const isActive = category === selectedCategory
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => setSelectedCategory(category)}
-                    className={
-                      isActive
-                        ? 'prompt-filter is-active font-heading rounded-full px-4 py-2 text-left font-medium text-white transition duration-300 lg:w-full lg:rounded-none lg:pl-4 lg:text-cyan-200'
-                        : 'prompt-filter font-heading rounded-full px-4 py-2 text-left font-medium text-slate-200 transition duration-300 lg:w-full lg:rounded-none lg:pl-4'
-                    }
-                  >
-                    {category}
-                  </button>
-                )
-              })}
-            </div>
+      <div className={styles.columns} ref={library}>
+        <aside aria-label="Prompt 分类筛选">
+          <h2>分类筛选</h2>
+          <div className={styles.categories}>
+            {categories.map((label) => (
+              <button
+                key={label}
+                type="button"
+                aria-pressed={label === category}
+                onClick={() => selectCategory(label)}
+              >
+                {label}
+                <span>
+                  {label === allCategory
+                    ? prompts.length
+                    : prompts.filter((p) => p.category === label).length}
+                </span>
+              </button>
+            ))}
           </div>
         </aside>
 
-        <section className="space-y-1 lg:min-w-0">
-          {filteredPrompts.map((item, index) => (
-            <article
-              key={item.slug}
-              className="premium-row group border-b border-white/10 px-1 py-6 sm:px-2 sm:py-7"
-              style={{ animationDelay: `${index * 55}ms` }}
-            >
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="editorial-chip editorial-chip--accent font-heading inline-flex rounded-full bg-cyan-400/15 px-3 py-1 text-xs font-bold tracking-[0.16em] text-cyan-200 uppercase">
-                    {item.category}
-                  </span>
-                  <time
-                    className="font-heading text-xs font-bold tracking-[0.18em] text-slate-300/80 uppercase"
-                    dateTime={item.updatedAt}
-                  >
-                    更新于 {item.updatedAt}
-                  </time>
-                </div>
-
-                <div>
-                  <h3 className="font-serif text-xl leading-tight font-light tracking-wide text-white sm:text-2xl md:text-3xl">
-                    <Link href={`/content/${getPromptSlug(item)}`} className="hover:text-cyan-200">
-                      {item.title}
-                    </Link>
-                  </h3>
-                  <p className="mt-3 text-sm leading-relaxed font-light text-slate-200">
-                    {item.description}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {item.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="editorial-chip font-heading rounded-full border border-white/15 bg-transparent px-3 py-1 text-xs font-bold text-slate-200"
-                    >
-                      #{tag}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="prompt-reading-surface">
-                  <pre className="max-h-64 overflow-auto bg-transparent p-0 text-sm leading-7 break-words whitespace-pre-wrap text-slate-100">
-                    {item.prompt}
-                  </pre>
-                </div>
-
-                <div className="flex flex-wrap justify-end gap-3">
-                  <Link
-                    href={`/content/${getPromptSlug(item)}`}
-                    className="editorial-action editorial-action--quiet font-heading inline-flex items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-xs font-bold tracking-[0.16em] text-slate-100 uppercase transition duration-300 hover:-translate-y-0.5 hover:border-cyan-300/50 hover:text-cyan-100"
-                  >
-                    查看详情
-                  </Link>
-                  <PromptCopyButton prompt={item.prompt} />
-                </div>
+        <section aria-label="提示词档案">
+          <div className={styles.index}>
+            <h2>提示词档案</h2>
+            <span role="status">
+              {filtered.length} / {prompts.length} 条
+            </span>
+          </div>
+          {filtered.map((item) => (
+            <article key={item.slug} className={styles.entry}>
+              <div className={styles.meta}>
+                <span>{item.category}</span>
+                <time dateTime={item.updatedAt}>更新于 {item.updatedAt}</time>
               </div>
+              <h3>
+                <Link href={`/content/${getPromptSlug(item)}`}>
+                  {item.title}
+                  <span aria-hidden="true">↗</span>
+                  <span className="sr-only">查看详情</span>
+                </Link>
+              </h3>
+              <p>{item.description}</p>
+              <ul className={styles.tags}>
+                {item.tags.map((tag) => (
+                  <li key={tag}>#{tag}</li>
+                ))}
+              </ul>
+              <div className={styles.copy}>
+                <PromptCopyButton prompt={item.prompt} />
+              </div>
+              <details>
+                <summary>预览模板</summary>
+                <pre>{item.prompt}</pre>
+              </details>
             </article>
           ))}
         </section>
