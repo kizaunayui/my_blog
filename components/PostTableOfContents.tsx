@@ -12,6 +12,8 @@ type PostTableOfContentsProps = {
 export default function PostTableOfContents({ toc, hasComments }: PostTableOfContentsProps) {
   const [expanded, setExpanded] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
+  const outline = useRef<HTMLDivElement>(null)
+  const [reading, setReading] = useState(false)
   const [headings, setHeadings] = useState<Toc>(() =>
     (toc ?? []).filter((item) => item.depth >= 2 && item.depth <= 3)
   )
@@ -51,6 +53,7 @@ export default function PostTableOfContents({ toc, hasComments }: PostTableOfCon
       }, elements[0])
 
       setActiveId(current.id)
+      setReading(elements[0].getBoundingClientRect().top <= 160)
     }
 
     updateActiveHeading()
@@ -63,7 +66,32 @@ export default function PostTableOfContents({ toc, hasComments }: PostTableOfCon
     }
   }, [headings])
 
+  useEffect(() => {
+    const list = outline.current
+    const selected = list?.querySelector('[aria-current="location"]')
+    if (!list || !selected || !list.clientHeight) return
+    const bounds = list.getBoundingClientRect()
+    const link = selected.getBoundingClientRect()
+    if (link.bottom > bounds.bottom || link.top < bounds.top) {
+      list.scrollTop += link.top - bounds.top - (bounds.height - link.height) / 2
+    }
+  }, [activeId, expanded])
+
+  useEffect(() => {
+    if (!expanded) return
+    const closeOutside = (event: Event) => {
+      if (!outline.current?.parentElement?.contains(event.target as Node)) setExpanded(false)
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    document.addEventListener('focusin', closeOutside)
+    return () => {
+      document.removeEventListener('pointerdown', closeOutside)
+      document.removeEventListener('focusin', closeOutside)
+    }
+  }, [expanded])
+
   if (headings.length === 0) return null
+  const index = headings.findIndex((item) => item.url === `#${activeId}`)
 
   function closeOnEscape(event: KeyboardEvent) {
     if (expanded && event.key === 'Escape') {
@@ -75,7 +103,12 @@ export default function PostTableOfContents({ toc, hasComments }: PostTableOfCon
   return (
     <aside className="post-toc" aria-label="文章目录">
       <nav>
-        <p className="post-toc-title">文章目录</p>
+        <p className="post-toc-title">
+          文章目录
+          <span aria-hidden="true">
+            {String(index + 1).padStart(2, '0')} / {String(headings.length).padStart(2, '0')}
+          </span>
+        </p>
         <button
           type="button"
           ref={toggle}
@@ -85,12 +118,21 @@ export default function PostTableOfContents({ toc, hasComments }: PostTableOfCon
           onKeyDown={closeOnEscape}
           onClick={() => setExpanded(!expanded)}
         >
-          <span>
-            文章目录 <small>{headings.length} 节</small>
+          <span className="outline-label">
+            {reading && index >= 0 ? (
+              <>
+                <span className="sr-only">当前章节</span>
+                <small>目录</small> {headings[index].value}
+              </>
+            ) : (
+              <>
+                文章目录 <small>{headings.length} 节</small>
+              </>
+            )}
           </span>
           <span className="disclosure-label">{expanded ? '收起' : '展开'}</span>
         </button>
-        <div id="post-outline">
+        <div id="post-outline" ref={outline}>
           <ol className="post-toc-list">
             {headings.map((heading) => {
               const id = heading.url.slice(1)
