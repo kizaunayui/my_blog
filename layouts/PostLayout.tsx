@@ -9,6 +9,7 @@ import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
 import ScrollTopAndComment from '@/components/ScrollTopAndComment'
 import ScrollProgress from '@/components/ScrollProgress'
+import StudyScrollAreas from '@/components/StudyScrollAreas'
 import PostTableOfContents from '@/components/PostTableOfContents'
 import { EntryArrow } from '@/components/Entry'
 
@@ -95,6 +96,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
   return (
     <>
       <ScrollProgress />
+      {isStudyNote && <StudyScrollAreas key={slug} />}
       <ScrollTopAndComment />
       <article
         className={`post-article py-6 sm:py-10 md:py-12 ${slug.includes('hospital') || slug.includes('marl') || slug.includes('reinforcement') ? 'post-technical' : ''} ${isStudyNote ? 'post-study' : ''}`}

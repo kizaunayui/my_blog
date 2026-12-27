@@ -164,6 +164,76 @@ body:has(.post-study) .site-fixed-bg {
   line-height: 1.65;
 }
 
+/* A heading embedded in the note shares the body typeface, even if its source uses h1. */
+.post-study .post-content-card h1 {
+  font: 600 1.1rem/1.55 var(--study-font);
+  letter-spacing: 0;
+  color: var(--reading-white);
+  margin-block: 1.8em 0.65em;
+}
+
+.post-study .post-content-card h2 + p.uppercase {
+  color: var(--reading-accent);
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  line-height: 1.8;
+  text-transform: none;
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* A formula on its own line may be emitted as inline KaTeX by Markdown. */
+.post-study .post-content-card p[data-math-line] {
+  overflow-x: auto;
+  padding-block: 0.45rem;
+  /* The local layers hide each edge hint when there is nothing left to scroll. */
+  background:
+    linear-gradient(var(--paper), var(--paper)) left center / 1.5rem 100% no-repeat local,
+    linear-gradient(var(--paper), var(--paper)) right center / 1.5rem 100% no-repeat local,
+    linear-gradient(to right, rgb(53 108 233 / 24%), transparent) left center / 1rem 100% no-repeat,
+    linear-gradient(to left, rgb(53 108 233 / 24%), transparent) right center / 1rem 100% no-repeat;
+}
+
+.post-study .post-content-card p[data-math-line] > .katex {
+  white-space: nowrap;
+}
+
+.post-study .post-content-card :is(pre, .katex-display, p[data-math-line]) {
+  overscroll-behavior-inline: contain;
+  scrollbar-color: var(--reading-secondary) transparent;
+  scrollbar-width: thin;
+}
+
+.post-study [aria-describedby='study-scroll-hint']:focus-visible {
+  outline: 2px solid var(--reading-accent);
+  outline-offset: 3px;
+}
+
+.post-study .post-content-card pre {
+  border-radius: 0.4rem;
+}
+
+/* Keep end-of-note navigation on the same measure and font as the notes.
+   Otherwise a few offscreen titles pull in multiple Chinese serif subsets. */
+.post-study :is(.post-neighbors, .related-posts, .post-footer-links) {
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.post-study .post-neighbors a,
+.post-study .related-posts a {
+  font: 500 1rem/1.75 var(--study-font);
+  text-wrap: pretty;
+}
+
+.post-study .related-posts h2 {
+  font: 600 1.05rem/1.6 var(--study-font);
+  color: var(--reading-white);
+  letter-spacing: 0;
+}
+
 @media (max-width: 640px) {
   .post-study .post-content-card {
     font-size: 1rem;

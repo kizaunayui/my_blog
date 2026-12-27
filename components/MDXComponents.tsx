@@ -142,11 +142,26 @@ function Figure({ children, ...props }: HTMLAttributes<HTMLElement> & { children
   )
 }
 
+function Paragraph({ children, ...props }: HTMLAttributes<HTMLParagraphElement>) {
+  // CSS :only-child also matches an equation with prose on either side.
+  // Only a paragraph consisting entirely of a formula gets its own scroll area.
+  const mathLine =
+    isValidElement<{ className?: string }>(children) &&
+    children.props.className?.split(/\s+/).includes('katex')
+
+  return (
+    <p {...props} data-math-line={mathLine || undefined}>
+      {children}
+    </p>
+  )
+}
+
 export const components: MDXComponents = {
   TopologyLearningLinks,
   Image,
   TOCInline,
   a: CustomLink,
+  p: Paragraph,
   pre: Pre,
   table: TableWrapper,
   figure: Figure,
