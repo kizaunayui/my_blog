@@ -437,6 +437,61 @@ button:not(:disabled) {
     stroke-dashoffset: 0;
   }
 }
+/* A wider opening spread on desktop. The reading column keeps its own measure. */
+@media (min-width: 1024px) {
+  .site-shell:has(.journal-layout) {
+    max-width: clamp(1112px, 74vw, 1392px);
+  }
+  .cover {
+    min-height: clamp(290px, min(28.4vw, 41vh), 540px);
+  }
+  .cover h1 {
+    font-size: clamp(4.5rem, 7.25vw, 8.6rem);
+    letter-spacing: -0.049em;
+  }
+  .cover-copy p {
+    margin-top: 1.45rem;
+    letter-spacing: 0.18em;
+    font-family: var(--font-serif);
+    color: #ddd9d2;
+  }
+  .cover-copy p::before {
+    content: '';
+    height: 1px;
+    width: 3.35rem;
+    margin-right: 0.36rem;
+    background: linear-gradient(90deg, var(--reading-accent), #e4cda969);
+  }
+  .cover-photo {
+    width: min(79vw, 1540px);
+    left: calc(50% - min(13vw, 250px));
+  }
+  .cover-photo[data-wide='true'] {
+    width: min(93vw, 1810px);
+    left: calc(50% - min(45vw, 870px));
+  }
+  .cover-scene::after {
+    background:
+      linear-gradient(180deg, #0b1016c9, #0a101549 21%, transparent 48%, #1013170a 59%, #1013179c 81%, var(--paper)),
+      linear-gradient(90deg, var(--paper) 1%, #101317bb 25%, #10131734 52%, transparent 74%);
+  }
+  .cover-controls {
+    margin: 0 -0.65rem 1.5rem 0;
+    gap: 0.35rem;
+  }
+  .cover-controls::before {
+    display: none;
+  }
+  .cover-controls button {
+    filter: drop-shadow(0 1px 3px #090d14bd);
+  }
+  .cover-controls button:has(.cover-countdown) circle:first-child {
+    opacity: 0.48;
+  }
+  .cover-controls button:is(:hover, :focus-visible) {
+    background: #10131766;
+  }
+}
 @media (max-width: 767.98px) {
   .cover {
     min-height: clamp(275px, 52vw, 305px);
@@ -488,8 +543,8 @@ button:not(:disabled) {
 /* Journal and indexes share the same entry structure. */
 .journal-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 18rem;
-  gap: clamp(3rem, 6.5vw, 6rem);
+  grid-template-columns: minmax(0, 1fr) clamp(18rem, 19vw, 22rem);
+  gap: clamp(3rem, 6.4vw, 7.2rem);
   align-items: start;
   margin-top: 0.85rem;
 }
