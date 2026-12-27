@@ -68,9 +68,12 @@ export default function Entry({ post, raw, heading: Heading = 'h2' }: EntryProps
   const record = formatRecordedAt(recordedAt)
   const time = estimateReadingTime(raw)
   return (
-    <article className="entry">
+    <article className="entry dated-entry">
       <div className="entry-meta">
-        <time dateTime={date}>{date.slice(0, 10).replaceAll('-', '.')}</time>
+        <time dateTime={date} aria-label={date.slice(0, 10)}>
+          <span>{date.slice(0, 4)}</span>
+          <span>{date.slice(5, 10).replace('-', '.')}</span>
+        </time>
         {time && <span>{time}</span>}
         {record && <span>{record}</span>}
       </div>

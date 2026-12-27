@@ -533,12 +533,15 @@ button:not(:disabled) {
 .entry-meta time {
   font: inherit;
   letter-spacing: 0.04em;
-  color: #c7c8cb;
+  color: var(--reading-accent);
 }
-.entry-meta span {
+.entry-meta time span + span::before {
+  content: '.';
+}
+.entry-meta > span {
   position: relative;
 }
-.entry-meta span::before {
+.entry-meta > span::before {
   content: '';
   position: absolute;
   top: 50%;
@@ -695,6 +698,41 @@ button:not(:disabled) {
   }
   .entry-tags {
     margin-top: 0.4rem;
+  }
+}
+
+/* Keep a full date inline on narrow screens, and give it a margin on wider lists. */
+.journal-layout > section,
+.list-content {
+  container-type: inline-size;
+}
+@container (min-width: 38rem) {
+  .dated-entry {
+    position: relative;
+    padding: 1.8rem 0 1.65rem 6.3rem;
+  }
+  .dated-entry time {
+    position: absolute;
+    top: 1.8rem;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: var(--reading-secondary);
+    font-size: 0.73rem;
+    letter-spacing: 0.13em;
+  }
+  .entry-meta time span + span {
+    font: 500 1.92rem/1.2 var(--font-display);
+    letter-spacing: -0.025em;
+    color: var(--reading-accent);
+  }
+  .entry-meta time span + span::before,
+  .entry-meta > span:first-of-type::before {
+    display: none;
+  }
+  .dated-entry .entry-title {
+    margin-top: 0.25rem;
   }
 }
 
