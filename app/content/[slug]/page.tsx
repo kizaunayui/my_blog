@@ -7,6 +7,7 @@ import { findPromptBySlug, getPromptLegacySlugs, getPromptSlug } from '@/data/pr
 import { promptsData } from '@/data/promptsData'
 import { promptExamples } from '@/data/promptGuides'
 import PromptCopyButton from '@/components/PromptCopyButton'
+import styles from './template.module.css'
 
 type ContentDetailPageProps = {
   params: Promise<{ slug: string }>
@@ -53,7 +54,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
   }
 
   return (
-    <article className="py-10 sm:py-14">
+    <article className={`${styles.sheet} py-10 sm:py-14`}>
       <header className="editorial-masthead border-b border-white/10 pb-7 sm:pb-9">
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <span className="editorial-chip editorial-chip--accent font-heading inline-flex rounded-full bg-cyan-400/15 px-3 py-1 text-xs font-bold tracking-[0.16em] text-cyan-200 uppercase">
@@ -84,7 +85,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
         </div>
       </header>
 
-      <section className="prompt-guide mt-8 space-y-5 text-slate-200">
+      <section className={`${styles.guide} prompt-guide mt-8 space-y-5 text-slate-200`}>
         <h2 className="text-xl font-semibold text-white">使用说明</h2>
         <ol className="list-decimal space-y-2 pl-5">
           <li>复制模板，填写材料、范围、模式和交付要求；未指定项按模板默认值处理。</li>
@@ -97,7 +98,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
           示例中的方括号需要替换为你的真实材料；示例仅说明输入方法。
         </p>
       </section>
-      <section className="mt-8">
+      <section className={`${styles.template} mt-8`}>
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-xl font-semibold text-white">模板正文</h2>
           <PromptCopyButton prompt={prompt.prompt} />
@@ -109,7 +110,7 @@ export default async function ContentDetailPage(props: ContentDetailPageProps) {
         </div>
       </section>
 
-      <section className="mt-8 border-t border-white/10 pt-6 text-slate-200">
+      <section className={`${styles.history} mt-8 border-t border-white/10 pt-6 text-slate-200`}>
         <h2 className="text-xl font-semibold text-white">版本记录</h2>
         <ul className="mt-4 space-y-2 text-sm leading-7">
           <li>

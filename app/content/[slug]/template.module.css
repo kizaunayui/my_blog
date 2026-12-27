@@ -1,0 +1,103 @@
+@media (min-width: 1024px) {
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    column-gap: clamp(2.75rem, 4.8vw, 4.75rem);
+    align-items: start;
+  }
+
+  .sheet > header,
+  .history,
+  .sheet > div {
+    grid-column: 1 / -1;
+  }
+
+  .sheet > header :global(.editorial-chip) {
+    border: 0;
+    padding: 0;
+    margin-right: 0.5rem;
+    background: none;
+    color: var(--reading-secondary);
+  }
+
+  .sheet > header :global(.editorial-chip--accent) {
+    color: var(--reading-accent);
+  }
+
+  .sheet > header h1 {
+    font-weight: 500;
+    letter-spacing: 0;
+  }
+
+  .sheet h2 {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    font: 500 1.32rem/1.55 var(--font-serif);
+    color: var(--reading-white);
+  }
+
+  .guide,
+  .history {
+    font: 400 0.9rem/1.9 var(--font-sans);
+    color: var(--reading-muted);
+  }
+
+  .guide h3 {
+    font: 500 1.05rem/1.65 var(--font-serif);
+    color: var(--reading-white);
+    border-top: 1px solid var(--editorial-rule);
+    padding-top: 1.4rem;
+  }
+
+  .guide li {
+    padding-left: 0.3rem;
+  }
+
+  .guide li::marker,
+  .history time {
+    color: var(--reading-accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .guide p:last-child {
+    font-size: 0.82rem;
+    color: var(--reading-secondary);
+  }
+
+  .template > div:first-child {
+    margin-bottom: 1.15rem;
+  }
+
+  .template :global(.prompt-reading-surface) {
+    background: transparent;
+    padding: 0 0 0 1.65rem;
+    border-left: 1px solid rgb(228 205 169 / 50%);
+  }
+
+  .template :global(.prompt-reading-surface)::before,
+  .template :global(.prompt-reading-surface)::after {
+    content: none;
+  }
+
+  .template pre {
+    font: 400 0.95rem/1.95 var(--font-sans);
+    color: var(--reading-white);
+    overflow-wrap: anywhere;
+  }
+
+  .sheet :global(.editorial-action) {
+    font: 400 0.86rem/1.45 var(--font-sans);
+    color: var(--reading-accent);
+    letter-spacing: 0;
+    text-transform: none;
+    border: 1px solid var(--editorial-rule);
+    background: transparent;
+    transform: none;
+  }
+
+  .sheet :global(.editorial-action):is(:hover, :focus-visible) {
+    color: var(--paper);
+    background: var(--reading-accent);
+  }
+}
