@@ -1417,6 +1417,92 @@ button:not(:disabled) {
   color: var(--reading-accent);
   text-underline-offset: 4px;
 }
+@media (min-width: 1024px) {
+  .list-layout-grid {
+    gap: clamp(3rem, 5vw, 4.75rem);
+  }
+  .list-sidebar {
+    width: 19%;
+    padding: 0;
+    border-right: 0;
+  }
+  .list-sidebar .archive-index-title,
+  .archive-controls {
+    min-height: 3.25rem;
+    border-bottom: 1px solid var(--editorial-rule);
+    align-items: center;
+  }
+  .list-sidebar .archive-index-title {
+    display: flex;
+    gap: 0.5rem;
+    font: 500 1rem/1.5 var(--font-serif);
+    color: var(--reading-white);
+  }
+  .list-sidebar ul {
+    margin-block-start: 0.75rem;
+  }
+  .list-sidebar .archive-filter-link {
+    gap: 0.75rem;
+    min-height: 2.45rem;
+    color: var(--reading-muted);
+  }
+  .archive-filter-link::before {
+    content: '';
+    flex: 1;
+    border-bottom: 1px dotted rgb(225 230 240 / 19%);
+  }
+  .archive-filter-link > span:first-child {
+    order: -1;
+  }
+  .archive-filter-link > span:last-child {
+    font: 500 1.05rem/1 var(--font-display);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .list-sidebar .archive-filter-link:is(:hover, :focus-visible, .is-active) {
+    color: var(--reading-accent);
+  }
+  .archive-filter-link.is-active::before {
+    border-bottom: 1px solid currentColor;
+    opacity: 0.55;
+  }
+  .archive-controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem;
+  }
+  .archive-search {
+    border: 0;
+    gap: 0.8rem;
+  }
+  .archive-search:focus-within {
+    color: var(--reading-accent);
+    box-shadow: none;
+  }
+  .archive-controls:focus-within {
+    border-color: var(--reading-accent);
+  }
+  #archive-filters > label:first-child {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    color: var(--reading-secondary);
+  }
+  #archive-filters > label:first-child::before {
+    content: '';
+    height: 1.05rem;
+    border-left: 1px solid var(--editorial-rule);
+    margin-right: 0.35rem;
+  }
+  .archive-controls select {
+    width: 6rem;
+    margin: 0;
+    padding: 0 1.4rem 0 0;
+    border: 0;
+    border-radius: 0;
+    background-color: transparent;
+    background-position: right center;
+    color: var(--reading-accent);
+  }
+}
 .topic-row {
   display: flex;
   align-items: center;

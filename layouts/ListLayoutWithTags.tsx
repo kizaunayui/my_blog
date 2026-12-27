@@ -57,7 +57,9 @@ export default function ListLayoutWithTags({
   const pathname = usePathname()
   const tagCounts = tagData as Record<string, number>
   const tagKeys = Object.keys(tagCounts)
-  const sortedTags = tagKeys.sort((a, b) => tagCounts[b] - tagCounts[a])
+  const sortedTags = tagKeys.sort(
+    (a, b) => tagCounts[b] - tagCounts[a] || a.localeCompare(b, 'zh-CN')
+  )
 
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('全部')
@@ -92,15 +94,10 @@ export default function ListLayoutWithTags({
       <div className="list-layout-grid flex gap-6 sm:gap-8 md:gap-10">
         <aside className="list-sidebar hidden h-fit max-h-[calc(100vh-3rem)] max-w-[250px] min-w-[250px] overflow-auto px-1 py-2 md:block">
           {pathname.startsWith('/articles') ? (
-            <h3 className="font-heading text-[10px] font-bold tracking-[0.25em] text-cyan-600 uppercase dark:text-cyan-100">
-              全部文章
-            </h3>
+            <h2 className="font-heading archive-index-title">文章主题</h2>
           ) : (
-            <Link
-              href={`/articles`}
-              className="font-heading text-[10px] font-bold tracking-[0.25em] text-cyan-600 uppercase hover:text-cyan-500 dark:text-cyan-100 dark:hover:text-white"
-            >
-              全部文章
+            <Link href="/articles" className="font-heading archive-index-title">
+              <span aria-hidden="true">←</span> 全部文章
             </Link>
           )}
           <ul className="mt-6 space-y-1">
@@ -110,14 +107,17 @@ export default function ListLayoutWithTags({
               return (
                 <li key={t}>
                   {isActive ? (
-                    <h3 className="archive-filter-link is-active font-heading flex items-center justify-between py-2 text-[10px] font-bold tracking-wider text-white uppercase">
+                    <span
+                      aria-current="page"
+                      className="archive-filter-link is-active font-heading flex items-center justify-between py-2"
+                    >
                       <span>{t}</span>
                       <span>{tagCounts[t]}</span>
-                    </h3>
+                    </span>
                   ) : (
                     <Link
                       href={`/tags/${slug(t)}`}
-                      className="archive-filter-link font-heading flex items-center justify-between py-2 text-[10px] font-bold tracking-wider text-slate-200 uppercase transition hover:text-cyan-100"
+                      className="archive-filter-link font-heading flex items-center justify-between py-2 transition"
                       aria-label={`查看与${t}相关的文章`}
                     >
                       <span>{t}</span>
